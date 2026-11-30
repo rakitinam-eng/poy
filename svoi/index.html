@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СВОИ — мини-журнал для своих в Португалии</title>
+<meta name="description" content="Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне. Знакомые лица, их детища и мысли. № 1 · зима 2026/27.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="СВОИ · № 1 · зима 2026/27">
+<meta property="og:description" content="Мини-журнал для своих в Португалии. Знакомые лица, их детища и мысли.">
+<meta property="og:image" content="https://pointofyou.world/svoi/img/og.jpg">
+<meta property="og:url" content="https://pointofyou.world/svoi/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F1520">
+<link rel="icon" href="img/logo-ink.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Tenor+Sans&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1714; --spark:#E5302A; --grey:#7A6F66; --paper:#FFFFFF;
+    --milk:#F7F3EC; --night:#0F1520; --amber:#E8B37C;
+    --wrap:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 "PT Serif",Georgia,serif;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+  .kicker{font-family:"Tenor Sans",sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:12px}
+  h2{font-family:"Tenor Sans",sans-serif;font-weight:400;text-transform:lowercase;letter-spacing:.01em;font-size:clamp(34px,5vw,56px);line-height:1.05;margin:.15em 0 0}
+  .rubric .kicker{color:var(--spark)}
+  .btn{display:inline-flex;align-items:center;gap:.6em;font-family:"Tenor Sans",sans-serif;font-size:15px;letter-spacing:.06em;text-decoration:none;padding:15px 26px;border-radius:999px;transition:transform .15s ease,background .15s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--spark);color:#fff}
+  .btn-ghost{border:1px solid rgba(247,243,236,.5);color:var(--milk)}
+  .btn-ghost:hover{background:rgba(247,243,236,.08)}
+
+  /* HERO */
+  .hero{position:relative;background:var(--night);color:var(--milk);overflow:hidden}
+  .hero-photo{position:absolute;inset:0 0 0 auto;width:52%}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+  .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night) 0%,rgba(15,21,32,.55) 30%,rgba(15,21,32,.15) 70%)}
+  .hero-inner{position:relative;min-height:min(92vh,820px);display:flex;flex-direction:column;justify-content:space-between;padding-top:28px;padding-bottom:48px}
+  .hero-top{display:flex;justify-content:space-between;gap:16px;color:var(--amber)}
+  .hero-main{max-width:540px;padding:40px 0}
+  .hero-logo{width:min(340px,70vw);margin:0 0 28px -8px}
+  .hero-lead{font-size:clamp(19px,2.1vw,22px);line-height:1.5;margin:0 0 32px;color:var(--milk)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+  .hero-credit{font-family:"Tenor Sans",sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,236,.55);text-align:right}
+
+  /* EDITOR */
+  .editor{padding:110px 0 90px}
+  .editor-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:72px;align-items:start}
+  .editor-text p{margin:0 0 1.05em}
+  .editor-text p:first-child::first-letter{float:left;font-family:"Tenor Sans",sans-serif;font-size:4.2em;line-height:.85;padding:.06em .12em 0 0;color:var(--spark)}
+  .sign{font-family:"Bad Script",cursive;font-size:30px;line-height:1.2;margin-top:18px}
+  .sign small{display:block;font-family:"Tenor Sans",sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);margin-top:6px}
+  .more{font-family:"Tenor Sans",sans-serif;font-size:14px;letter-spacing:.06em;color:var(--spark);text-decoration:none;border-bottom:1px solid currentColor}
+  .sparks{width:46px;margin:22px 0 0}
+
+  /* ISSUE */
+  .issue{background:var(--milk);padding:100px 0}
+  .issue-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px}
+  .issue-head p{margin:0;max-width:420px;color:var(--grey)}
+  .toc{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid rgba(26,23,20,.15)}
+  .toc li{list-style:none;padding:26px 24px 28px 0;border-bottom:1px solid rgba(26,23,20,.15)}
+  .toc{padding:0;margin:0}
+  .toc .num{font-family:"Tenor Sans",sans-serif;color:var(--spark);font-size:14px;letter-spacing:.1em}
+  .toc .verb{font-family:"Tenor Sans",sans-serif;text-transform:lowercase;font-size:26px;line-height:1.15;margin:6px 0 8px}
+  .toc .what{font-size:16px;line-height:1.5;color:var(--grey);margin:0}
+  .issue-cta{margin-top:48px;text-align:center}
+
+  /* JOIN */
+  .join{padding:110px 0}
+  .join-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:72px;align-items:start}
+  .join-list{list-style:none;padding:0;margin:28px 0 0}
+  .join-list li{position:relative;padding:0 0 18px 30px}
+  .join-list li::before{content:"";position:absolute;left:0;top:.62em;width:14px;height:3px;border-radius:2px;background:var(--spark);transform:rotate(-20deg)}
+  .join-list b{font-weight:700}
+  .bot-card{background:var(--night);color:var(--milk);border-radius:22px;padding:36px;text-align:center;position:sticky;top:24px}
+  .bot-card .kicker{color:var(--amber)}
+  .bot-card img.qr{width:200px;margin:22px auto;border-radius:10px}
+  .bot-card p{margin:0 0 22px}
+  .bot-card .hand{font-family:"Bad Script",cursive;font-size:24px;color:var(--amber);margin:0 0 4px}
+
+  /* FOOTER */
+  footer{border-top:1px solid rgba(26,23,20,.12);padding:40px 0 56px;color:var(--grey);font-size:15px}
+  .foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:center}
+  .foot img{width:84px}
+  .foot p{margin:0;max-width:640px}
+
+  @media (max-width:900px){
+    .hero-photo{width:100%}
+    .hero-photo img{object-position:50% 62%}
+    .hero-photo::after{background:linear-gradient(180deg,rgba(15,21,32,.35) 0%,rgba(15,21,32,.6) 45%,var(--night) 92%)}
+    .hero-inner{min-height:auto}
+    .hero-main{padding:34vh 0 12px}
+    .hero-credit{text-align:left;margin-top:28px}
+    .editor,.join{padding:72px 0}
+    .issue{padding:72px 0}
+    .editor-grid,.join-grid{grid-template-columns:1fr;gap:28px}
+    .toc{grid-template-columns:1fr 1fr}
+    .bot-card{position:static}
+  }
+  @media (max-width:560px){
+    body{font-size:17px}
+    .toc{grid-template-columns:1fr}
+    .toc li{padding-right:0}
+    .hero-top span:last-child{display:none}
+    .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-photo"><img src="img/cover.jpg" srcset="img/cover-800.jpg 800w, img/cover.jpg 1333w" sizes="(max-width:900px) 100vw, 52vw" alt="Двое сидят на полу у камина"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-top kicker"><span>СВОИ · № 1</span><span>зима 2026/27 · в Португалии</span></div>
+    <div class="hero-main">
+      <img class="hero-logo" src="img/logo-cream.png" alt="Здесь есть свои.">
+      <p class="hero-lead">Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне. Знакомые лица, их детища и мысли.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://claude.ai/artifact/7RnqDHPGb4JSWzYuT2tNdd" target="_blank" rel="noopener">Читать выпуск →</a>
+        <a class="btn btn-ghost" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener">Написать в ботик</a>
+      </div>
+    </div>
+    <div class="hero-credit">Фото на обложке — DOMA Portugal</div>
+  </div>
+</header>
+
+<main>
+  <section class="editor" id="editor">
+    <div class="wrap editor-grid">
+      <div class="rubric">
+        <div class="kicker">Свои здесь</div>
+        <h2>на одной волне</h2>
+        <div class="sign">Маша Ракитина<small>Слово редактора</small></div>
+        <svg class="sparks" viewBox="0 0 46 24" aria-hidden="true"><g stroke="#E5302A" stroke-width="3" stroke-linecap="round"><path d="M4 20 L12 10"/><path d="M20 22 L21 9"/><path d="M30 21 L27 9"/></g></svg>
+      </div>
+      <div class="editor-text">
+        <p>Ищу своих людей, будто кручу ручку радио: сначала долго шипение, обрывки чужих разговоров, а потом бац — и СВОЯ ВОЛНА. Человек, с которым находится тема, которая по-настоящему цепляет обоих.</p>
+        <p>И это не всегда друзья. Иногда свои — это просто люди на одной частоте. Поговорили или просто побыли рядом, опылились и разошлись. Чтобы потом словиться снова и уже не быть чужими.</p>
+        <p>Так и появилась идея собрать журнал, с которым чуть проще находить друг друга. И ещё чаще встречаться офлайн — так ловится лучше всего.</p>
+        <p>Люди в этом выпуске все очень разные. Но, по-моему, на одной волне. Если вам здесь что-то откликается — кажется, вы настроились правильно)</p>
+        <a class="more" href="https://claude.ai/artifact/7RnqDHPGb4JSWzYuT2tNdd#p3" target="_blank" rel="noopener">Колонка целиком — в выпуске</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="issue" id="issue">
+    <div class="wrap">
+      <div class="issue-head">
+        <div class="rubric"><div class="kicker">№ 1 · зима</div><h2>в выпуске</h2></div>
+        <p>16 полос про то, где найти своих и как приятно перезимовать в Португалии.</p>
+      </div>
+      <ul class="toc">
+        <li><div class="num">05</div><div class="verb">едут отмечать в горы</div><p class="what">Happy New YR в Кронплаце, Venture Trip в ЮАР и Open.Space в Дубае. Автор — Сергей Богданов</p></li>
+        <li><div class="num">06</div><div class="verb">запускают · мечтают</div><p class="what">Новые проекты своих — и о чём они мечтают</p></li>
+        <li><div class="num">07</div><div class="verb">гоняют</div><p class="what">Yellow Garage, Karting by YR! и зима на симуляторах. Автор — Женя Ракитин</p></li>
+        <li><div class="num">08</div><div class="verb">ходят в баню</div><p class="what">DOMA и ATMOS. Автор — Егор Руди</p></li>
+        <li><div class="num">10</div><div class="verb">завтракают в лесу</div><p class="what">DOMA Bakery — и творожные пончики Маши</p></li>
+        <li><div class="num">11</div><div class="verb">привлекают · снимают</div><p class="what">Кто из своих поднял деньги и кто снимает кино</p></li>
+        <li><div class="num">12</div><div class="verb">скучают по снегу</div><p class="what">Серра-да-Эштрела и гайд от Point of you</p></li>
+        <li><div class="num">14</div><div class="verb">вкусно едят</div><p class="what">Borboleta в Порту. Автор — Яна</p></li>
+        <li><div class="num">16</div><div class="verb">поют и играют</div><p class="what">Lisbon Jam. Автор — Лёша Писаревский</p></li>
+      </ul>
+      <div class="issue-cta"><a class="btn btn-primary" href="https://claude.ai/artifact/7RnqDHPGb4JSWzYuT2tNdd" target="_blank" rel="noopener">Листать выпуск →</a></div>
+    </div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="wrap join-grid">
+      <div>
+        <div class="rubric"><div class="kicker">Свои здесь</div><h2>делают журнал вместе</h2></div>
+        <p style="margin-top:28px">Это пилотный выпуск. Самый первый, собранный почти на коленке и с большой любовью) Дальше хочется делать журнал вместе — вот как можно подключиться.</p>
+        <ul class="join-list">
+          <li><b>Подкинуть историю.</b> Кто-то из своих открыл кафе, привлёк раунд, затеял движуху? Расскажите — проверим и напишем. Рекламу не берём, только то, что правда интересно своим.</li>
+          <li><b>Стать автором.</b> Хочется писать или снимать — приходите, места хватит.</li>
+          <li><b>Стать партнёром или спонсором.</b> У вас появится значок «Здесь есть свои», можно будет раздавать у себя офлайн-версию журнала и сделать для своих спецпредложение: комплимент, скидку, что-то приятное.</li>
+          <li><b>Задонатить.</b> Даже небольшая сумма — это бумага и печать следующего выпуска.</li>
+          <li><b>Или просто быть своим.</b> Передайте журнал тем, кто с вами на одной волне)</li>
+        </ul>
+      </div>
+      <aside class="bot-card">
+        <div class="kicker">телеграм-ботик</div>
+        <img class="qr" src="img/bot-qr.svg" alt="QR-код: t.me/svoi_pt_bot">
+        <p class="hand">всё это — сюда</p>
+        <p>Пишите в <b>t.me/svoi_pt_bot</b> — сообщения читает Маша Ракитина)</p>
+        <a class="btn btn-primary" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener">Открыть бота</a>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img src="img/logo-ink.png" alt="Здесь есть свои.">
+    <p><b>СВОИ · зима 2026/27.</b> Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне.<br>Главред AI-редакции — Маша Ракитина · Иллюстрация — Милана Ракитина · Фото на обложке — DOMA Portugal · Партнёры и спонсоры приветствуются)</p>
+  </div>
+</footer>
+
+</body>
+</html>

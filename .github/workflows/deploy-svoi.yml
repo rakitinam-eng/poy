@@ -1,0 +1,38 @@
+# Выкладка лендинга СВОИ на IONOS: pointofyou.world/svoi
+# Копирует только папку svoi/ в /pointofyou/svoi на хостинге. Ничего не удаляет.
+# Нужны секреты репозитория: SFTP_HOST, SFTP_USER, SFTP_PASSWORD.
+name: Deploy SVOI landing
+
+on:
+  push:
+    branches: [main]
+    paths: ["svoi/**", ".github/workflows/deploy-svoi.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-svoi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload svoi/ to /pointofyou/svoi
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          test -n "$SFTP_HOST" && test -n "$SFTP_USER" && test -n "$SFTP_PASSWORD" || { echo "Не заданы секреты SFTP_HOST / SFTP_USER / SFTP_PASSWORD"; exit 1; }
+          lftp -c "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            open -u \"$SFTP_USER\",\"$SFTP_PASSWORD\" sftp://$SFTP_HOST;
+            mkdir -p -f /pointofyou/svoi;
+            mirror --reverse --verbose --only-newer --no-perms svoi/ /pointofyou/svoi/;
+          "
