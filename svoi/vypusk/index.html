@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СВОИ зимой — листать выпуск</title>
+<meta name="description" content="СВОИ — мини-журнал для своих в Португалии. Пилотный выпуск «СВОИ зимой».">
+<meta property="og:title" content="СВОИ зимой">
+<meta property="og:image" content="https://pointofyou.world/svoi/img/og.jpg">
+<link rel="canonical" href="https://pointofyou.world/svoi/vypusk/">
+<meta property="og:description" content="Мини-журнал для своих в Португалии. Листайте онлайн.">
+<meta name="theme-color" content="#0F1520">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;family=Tenor+Sans&amp;display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: тихий вечерний стол; журнал главный, интерфейс почти не слышен.
+IDEA: настоящий журнал A5, лежащий на тёмном столе, — его листают за уголок.
+PICTURE: сами полосы выпуска; на широком экране разворот с корешком, на телефоне одна полоса.
+COLOUR and TYPE: фирменный стиль СВОИ: Ночь #0F1520 с янтарём #E8B37C, бумага #FFFFFF, чернила #1A1714, искра #E5302A; Tenor Sans и PT Serif. Шрифты подключаются из полос.
+LAYOUT: шапка, сцена с книгой на всю высоту, нижняя панель с листанием и ползунком.
+*/
+:root{
+  --bg:#0F1520;--ink:#F1E8DA;--mute:#C9BBA6;--amber:#E8B37C;--line:rgba(201,187,166,.22);
+  --s:1;--pw:calc(794px*var(--s));--ph:calc(1123px*var(--s));
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 45%,#1A2232 0%,var(--bg) 60%,#0A0E16 100%) var(--bg);color:var(--ink);
+  font:15px/1.4 'Tenor Sans',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer{display:flex;align-items:center;gap:12px;padding:10px max(16px,3vw)}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto;white-space:nowrap}
+.brand b{font:400 18px/1 'Tenor Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.brand span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.count{font-size:13px;letter-spacing:.12em;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;
+  min-width:44px;height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.3;pointer-events:none}
+button svg{width:18px;height:18px;flex:none}
+.lbl{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+
+.stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px 16px}
+
+/* ── разворот ── */
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:2600px;
+  transition:transform .65s cubic-bezier(.3,.1,.2,1);touch-action:pan-y}
+.slot{position:absolute;top:0;width:var(--pw);height:var(--ph)}
+.slot.L{left:0}.slot.R{left:var(--pw)}
+.slot:not(:empty){box-shadow:0 18px 50px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+.slot.L::after,.slot.R::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+.slot.L:not(:empty)::after{background:linear-gradient(to left,rgba(0,0,0,.22),rgba(0,0,0,0) 7%)}
+.slot.R:not(:empty)::after{background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,0) 7%)}
+.leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;z-index:5;
+  transition:transform .65s cubic-bezier(.3,.1,.2,1)}
+.leaf.fwd{left:var(--pw);transform-origin:0 50%}
+.leaf.back{left:0;transform-origin:100% 50%}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.b{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .65s}
+.leaf.fwd .face.f::after{background:linear-gradient(to left,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)}
+.leaf.fwd .face.b::after{background:linear-gradient(to left,rgba(255,255,255,.12),rgba(0,0,0,0) 50%)}
+.leaf.back .face.f::after{background:linear-gradient(to right,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)}
+.leaf.back .face.b::after{background:linear-gradient(to right,rgba(255,255,255,.12),rgba(0,0,0,0) 50%)}
+.leaf.go .face::after{opacity:1}
+.book{cursor:pointer}
+.hit{position:absolute;top:0;bottom:0;width:50%;z-index:6;pointer-events:none}
+.hit.L{left:0}.hit.R{right:0}
+.corner{position:absolute;bottom:0;width:46px;height:46px;pointer-events:none;opacity:.0;transition:opacity .25s}
+.hit.R .corner{right:0;background:linear-gradient(315deg,transparent 50%,rgba(255,255,255,.96) 50%,#F7F3EC 58%,rgba(0,0,0,.18) 70%,transparent 72%)}
+.hit.L .corner{left:0;background:linear-gradient(45deg,transparent 50%,rgba(255,255,255,.96) 50%,#F7F3EC 58%,rgba(0,0,0,.18) 70%,transparent 72%)}
+@media (hover:hover){.book.hl:not(.noL) .hit.L .corner,.book.hr:not(.noR) .hit.R .corner{opacity:1}}
+
+/* ── одна полоса (телефон) ── */
+.strip{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scrollbar-width:none;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.cell{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:8px 12px}
+.cell .page{box-shadow:0 14px 40px rgba(0,0,0,.55)}
+
+.page{display:block;width:calc(794px*var(--s));height:calc(1123px*var(--s));background:#FFFFFF;flex:none}
+
+footer{justify-content:center;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.scrub{flex:0 1 420px;display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--amber);margin-top:-7px;border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--amber);border:0}
+
+/* ── содержание ── */
+.toc{position:fixed;inset:0;z-index:20;background:rgba(10,14,22,.94);backdrop-filter:blur(6px);display:none;flex-direction:column}
+.toc.open{display:flex}
+.toc header{border-bottom:1px solid var(--line)}
+.toc h2{margin:0 auto 0 0;font:400 22px/1 'Tenor Sans',sans-serif;letter-spacing:.01em}
+.grid{flex:1;overflow:auto;padding:24px max(16px,3vw) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:26px 18px;align-content:start}
+.th{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.th .page{--s:calc(130 / 794);box-shadow:0 6px 18px rgba(0,0,0,.5);transition:transform .2s}
+.th:hover .page,.th:focus-visible .page{transform:translateY(-3px)}
+.th:focus-visible{outline:2px solid var(--amber);outline-offset:6px;border-radius:2px}
+.th small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);line-height:1.3}
+.th small b{display:block;font:400 16px/1.2 'Tenor Sans',sans-serif;color:var(--ink);letter-spacing:0;margin-bottom:2px}
+.th.cur small b{color:var(--amber)}
+
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--mute);background:rgba(15,21,32,.75);padding:8px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.hint.off{opacity:0}
+
+.consent{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));
+  background:#FFFFFF;color:#1A1714;border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.consent[hidden]{display:none}
+.consent p{margin:0;flex:1 1 260px;font:14px/1.45 'PT Serif',Georgia,serif}
+.consent div{display:flex;gap:8px}
+.consent button{color:#FFFFFF;background:#E5302A;border-color:#E5302A}
+.consent button:hover{color:#fff;background:#C42520;border-color:#C42520}
+.consent button.ghost{background:transparent;color:#7A6F66;border-color:rgba(26,23,20,.25)}
+.consent button.ghost:hover{color:#1A1714;border-color:#1A1714}
+@media (max-width:600px){
+  header{padding:8px 12px}
+  .brand span,.lbl{display:none}
+  .brand b{font-size:19px}
+  footer{padding:6px 12px max(8px,env(safe-area-inset-bottom))}
+  .stage{padding:0}
+}
+@media (prefers-reduced-motion:reduce){.book,.leaf,.face::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><b>СВОИ</b><span>зима 2026/27</span></div>
+    <span class="count" id="count" aria-live="polite"></span>
+    <button id="tocBtn" aria-label="Все полосы" title="Все полосы">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg><span class="lbl">Полосы</span>
+    </button>
+    <button id="fsBtn" aria-label="На весь экран" title="На весь экран">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="hint" id="hint">листайте за край страницы</div>
+  </main>
+
+  <footer>
+    <button id="prev" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="scrub"><input type="range" id="scrub" min="1" value="1" step="1" aria-label="Полоса"></div>
+    <button id="next" aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </footer>
+</div>
+
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-label="Все полосы">
+  <header><h2>Все полосы</h2><button id="tocClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="pages" hidden>
+<template data-title="Обложка"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #1C1410; color: #F1E8DA; font-family: 'Tenor Sans', sans-serif">
+<img src="img/984b16141242f75f27dcdeea8049cb18.jpg" alt="Двое сидят на ковре у горящего камина в DOMA" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+<div style="position: absolute; inset: 0; background: rgba(12,8,6,0.3)"></div>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,8,6,0.7) 0%, rgba(12,8,6,0.35) 45%, rgba(12,8,6,0.1) 65%, rgba(12,8,6,0.55) 100%)"></div>
+<div style="position: absolute; left: 44px; right: 44px; top: 40px; display: flex; justify-content: space-between; font-size: 12px; line-height: 1; letter-spacing: 0.32em; text-transform: uppercase; color: #F1E8DA"><span>№ 1</span><span>зима 2026/27</span></div>
+<img src="img/aa2c8316b6c60f921ef550c0ec791978.png" alt="Здесь есть свои — надпись от руки" style="position: absolute; left: 70px; top: 90px; width: 433px; height: 472px; z-index: 2; filter: drop-shadow(0 2px 14px rgba(0,0,0,0.35))">
+<div style="position: absolute; left: 44px; right: 44px; bottom: 40px; display: flex; justify-content: space-between; font-size: 14px; line-height: 1; letter-spacing: 0.32em; text-transform: uppercase; color: #F1E8DA; text-shadow: 0 1px 8px rgba(0,0,0,0.5)"><span>в Португалии</span><span>зимой</span></div>
+</div></template>
+<template data-title="Содержание и афиша"><style>a{color:#E8B37C}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13px; line-height: 1.5; display: grid; grid-template-columns: minmax(0, 1fr) 318px">
+<div style="padding: 27px 26px 27px 27px; display: flex; flex-direction: column; gap: 16px; min-height: 0">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div>
+<h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 48px; line-height: 1; letter-spacing: 0.01em">зимой</h2>
+</div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #1A1714"><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">3</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">на одной волне</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">слово редактора · Маша Ракитина</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">5</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">едут отмечать в горы</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Happy New YR · Доломиты</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">6</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">запускают · мечтают</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Lineup · Liberty · Ярик · Намневнайм · Enrollia · мечты</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">7</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">гоняют</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Yellow Garage · картинг</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">8</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">ходят в баню</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">DOMA · ATMOS</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">10</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">завтракают в лесу</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">пекарня DOMA · пончики Маши</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">11</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">привлекают · снимают</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">AI Realty · FIZ · Real Founders</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">12</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">скучают по снегу</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Серра-да-Эштрела · Point of You</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">14</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">вкусно едят</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Borboleta, Порту</span></div></div><div style="display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dotted rgba(229,48,42,0.4)"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 28px; line-height: 1; color: #E5302A">16</span><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 21px; line-height: 1.1">поют и играют</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.2px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Lisbon Jam</span></div></div></div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 7px"><img src="img/ebd7ac1d9847eea7b7f50a20db854cac.jpg" alt="Хозяйка Lineup у витрины с надписью «Christmas comes first. We’re next»" style="display: block; width: 100%; height: 190px; object-fit: cover; object-position: 50% 37.3587%"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66"><span>Ждём запуска: Lineup, Пенише</span><span style="color: #E5302A; white-space: nowrap">стр. 6</span></div></div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; width: 423px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66"><span>СВОИ / <span style="color: #E5302A">2</span></span><span>зима 2026/27</span></div>
+</div>
+<div style="background: #0F1520; color: #F1E8DA; display: flex; flex-direction: column; min-height: 0">
+<img src="img/3dd3b5b4e5a1b154a8d53269da3991ed.jpg" alt="Lisbon Jam: зал поёт вместе у сцены с гирляндой из лампочек" style="display: block; width: 100%; height: 250px; flex: 0 0 auto; object-fit: cover; object-position: 50% 40%">
+<div style="padding: 20px 22px 27px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E8B37C">Свои здесь…</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 34px; line-height: 1; color: #F1E8DA">собираются</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.18em; text-transform: uppercase; color: #C9BBA6">ещё этой зимой</div>
+</div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #E8B37C"><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">03.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">чт, 19:00</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">Премьера: «Ирландский, с двумя кубиками льда»</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">In Impetus, Лиссабон</span><a href="https://t.me/AfishaLissabon/22469" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">t.me/AfishaLissabon/22469</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">05.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">сб, 19:00</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">«Девять дел одной страны»</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">Teatro Bocage, Лиссабон</span><a href="https://fienta.com/ru/212814" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">fienta.com/ru/212814</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">11.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">пт, 21:00</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">POLI NIKA: polihuman</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">BOTA, Лиссабон</span><a href="https://t.me/AfishaLissabon/22427" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">t.me/AfishaLissabon/22427</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">17.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">чт, 18:30</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">Lisbon Jam: Christmas Edition</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">In Impetus, Лиссабон · лист ожидания</span><a href="https://t.me/lisbonjambot" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">t.me/lisbonjambot</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">20.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">вс, 10–18</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">Зимний дизайн-маркет</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">DOMA Experiences, Мафра</span><a href="https://www.tickettailor.com/events/domaexperiences/2540517" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">tickettailor.com/events/domaexperiences/2540517</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">31.12</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">и 01.01</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">Новый год в DOMA</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">DOMA, Мафра</span><a href="https://doma.pt/new-year-2027" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">doma.pt/new-year-2027</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">21.01</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">онлайн</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">Leap: спид-дейтинг стартапов</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">Pre-seed to Succeed</span><a href="https://luma.com/tlhkxkf4" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">luma.com/tlhkxkf4</a></div></div><div style="display: grid; grid-template-columns: 70px minmax(0, 1fr); column-gap: 10px; padding: 7px 0; border-bottom: 1px dotted rgba(232,179,124,0.4)"><div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E8B37C; white-space: nowrap">01.02</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9BBA6">пн, 20:00</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.4px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #F1E8DA">«Исцеление»</span><span style="font-size: 10.6px; line-height: 1.3; color: #C9BBA6">Casino Estoril</span><a href="https://fienta.com/pt/healing" style="font-family: 'Tenor Sans', sans-serif; font-size: 9.6px; letter-spacing: 0.03em; text-decoration: none; color: #E8B37C; word-break: break-all">fienta.com/pt/healing</a></div></div></div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 12px"><a href="https://t.me/svoi_pt_bot" style="flex: 0 0 auto; display: block"><img src="img/c7696980195f017270ce77993dc6ff5f.png" alt="QR-код: телеграм-бот СВОИ, t.me/svoi_pt_bot" style="display: block; width: 84px; height: 84px"></a><p style="margin: 0; font-size: 10.6px; line-height: 1.4; color: #C9BBA6">Это не всё) Полная афиша — в нашем телеграм-боте <a href="https://t.me/svoi_pt_bot" style="color: #E8B37C; text-decoration: none"><b>t.me/svoi_pt_bot</b></a></p></div>
+</div>
+</div>
+</div></template>
+<template data-title="Слово редактора"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 12px; line-height: 1.45; padding: 27px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; flex-direction: column; gap: 11.4px; height: 178px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">О выпуске</div>
+<div style="columns: 3; column-gap: 22.7px">
+<p style="margin: 0"><b>Это пилотный выпуск.</b> Самый первый, собранный почти на коленке и с большой любовью) Дальше хочется делать журнал вместе — вот как можно подключиться.</p>
+<p style="margin: 0; text-indent: 1em"><b>Подкинуть историю.</b> Кто-то из своих открыл кафе, привлёк раунд, затеял движуху? Расскажите — проверим и напишем. Рекламу не берём, только то, что правда интересно своим.</p>
+<p style="margin: 0; text-indent: 1em"><b>Стать автором.</b> Хочется писать или снимать — приходите, места хватит.</p>
+<p style="margin: 0; text-indent: 1em"><b>Стать партнёром или спонсором.</b> У вас появится значок «Здесь есть свои», можно будет раздавать у себя офлайн-версию журнала и сделать для своих спецпредложение: комплимент, скидку, что-то приятное.</p>
+<p style="margin: 0; text-indent: 1em"><b>Задонатить.</b> Даже небольшая сумма — это бумага и печать следующего выпуска.</p>
+<p style="margin: 0; text-indent: 1em"><b>Или просто быть своим.</b> Передайте журнал тем, кто с вами на одной волне)</p>
+<p style="margin: 0; text-indent: 1em; font-style: italic">Всё это — через наш телеграм-ботик <a href="https://t.me/svoi_pt_bot" style="color: inherit; text-decoration: none; font-style: normal"><b>t.me/svoi_pt_bot</b></a>. Пишите туда, сообщения читает Маша Ракитина)</p>
+</div>
+</div>
+
+<div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 19.9px; padding-top: 14px; border-top: 1.5px dotted #E5302A; height: 552px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 184.6px; column-gap: 22.7px; height: 172px">
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 14.2px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">СВОИ ЗДЕСЬ</div>
+<h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 38.6px; letter-spacing: 0.01em; line-height: 1.05">на одной волне</h2>
+</div>
+<img src="img/4921f156b752eb8161d73a7f0a5757d5.jpg" alt="Девушка в красном радостно вскинула руки за общим столом" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 49.425% 32.5804%; object-view-box: inset(18.8553% 22.8841% 39.0178% 22.3637%)">
+</div>
+<div style="position: relative; flex: 1 1 auto; min-height: 0">
+<div style="position: absolute; left: 0px; top: 0; width: 225px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0">Ищу своих людей, как будто кручу ручку радио — сначала долго шипение, обрывки чужих разговоров, а потом бац, и как будто СВОЯ ВОЛНА. Человек, с которым находятся тема, которая действительно цепляет обоих.</p>
+<p style="margin: 0; text-indent: 1em">Я думала такие встречи они должны быть про пользу, связи или как минимум вдохновение. Оказалось, это еще и просто про самочувствие что ли. В компании своих людей что угодно делать гораздо приятнее!</p>
+<p style="margin: 0; text-indent: 1em">И это не всегда друзья. Иногда свои — это просто люди на одной частоте. Поговорили и просто побыли рядом, опылились и разошлись. Чтобы потом словиться снова и уже не быть чужими.</p>
+</div>
+<div style="position: absolute; left: 247px; top: 0; width: 225px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0">Часто своя волна ловится случайно. Но шума вокруг всё больше и нужные голоса в нём тонут. А одиночество сейчас у каждого какое-то своё.</p>
+<p style="margin: 0; text-indent: 1em">Но есть события от людей, которые работают как радиовышки: вот например сайд-ивенты Web Summit, которые давно затмили саму конференцию, каждый год транслируют гигабайты знакомств и тепла!</p>
+<p style="margin: 0; text-indent: 1em">А в течение года есть камерные встречи и совместные движухи или даже выезды — там своих сразу много, и сигнал чистый.</p>
+</div>
+<div style="position: absolute; left: 494px; top: 0; width: 225px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0">Так и появилась идея собрать дайджест, с помощью которого чуть проще находить друг друга. И еще чаще встречаться офлайн — так ловится лучше всего.</p>
+<p style="margin: 0; text-indent: 1em">Люди в этом выпуске все очень разные. Но, по-моему, на одной волне. Если вам что-то откликается — кажется, вы настроились правильно)</p>
+<p style="margin: 0; font-style: italic; text-align: end">Здесь есть свои.</p>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 26px; padding-top: 14px; padding-bottom: 14px; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: #1A1714">СВОИ <span style="color: #7A6F66; font-size: 10.8px; letter-spacing: 0.16em">· зима 2026/27</span></div>
+<div style="font-size: 12px; line-height: 1.45; color: #1A1714; width: 297px">Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне.</div>
+
+</div>
+<div style="display: grid; grid-template-columns: 178px minmax(0, 1fr); column-gap: 10px; row-gap: 5px; align-items: baseline"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 9.5px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(122, 111, 102); white-space: nowrap">Главред AI-редакции</span><span style="font-size: 12px; line-height: 1.45; color: rgb(26, 23, 20)">Маша Ракитина</span><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 9.5px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(122, 111, 102); white-space: nowrap">Иллюстрация</span><span style="font-size: 12px; line-height: 1.45; color: rgb(26, 23, 20)">Милана Ракитина</span><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 9.5px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(122, 111, 102); white-space: nowrap">Фото на обложке</span><span style="font-size: 12px; line-height: 1.45; color: rgb(26, 23, 20)">DOMA PORTUGAL</span><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 9.5px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(122, 111, 102); white-space: nowrap">Партнёры и спонсоры</span><span style="font-size: 12px; line-height: 1.45; color: rgb(26, 23, 20)">приветствуются)</span></div>
+</div>
+
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Маша Ракитина — находит своих</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Главред AI-редакции СВОИ и соосновательница Point of You и авторка канала «Продуктовые демоны» — t.me/prodtestperiod.</p>
+
+</div>
+
+<img src="img/303715a8071bb76b1e34283d67deaae7.jpg" alt="Маша Ракитина" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / 3</span>
+</div></div>
+
+<svg aria-hidden="true" width="48.3" height="36.9" viewBox="0 0 34 26" fill="none" stroke="#E5302A" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 482.8px; top: 298.2px"><path d="M17 22 L17 24"></path><path d="M12 17 C14.8 14.2 19.2 14.2 22 17"></path><path d="M7.5 12.5 C12.8 7.2 21.2 7.2 26.5 12.5"></path><path d="M3 8 C10.6 0.4 23.4 0.4 31 8"></path></svg>
+</div></template>
+<template data-title="Партнёр"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; padding: 27px; display: flex; flex-direction: column; gap: 17px">
+<div style="flex: 1 1 auto; min-height: 0; border: 1.5px dashed #C9BFB3; background: #F7F3EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+<span style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #7A6F66">место для партнёра · вся полоса</span>
+<span style="font-family: 'Tenor Sans', sans-serif; font-size: 34px; line-height: 1.1">Здесь может быть<br>ваш баннер)</span>
+<span style="font-size: 12.6px; color: #7A6F66">макет 794 × 1123 px (A4), под обрез или с полями</span>
+<span style="font-family: 'Bad Script', cursive; font-size: 20px; color: #E5302A; margin-top: 10px">свои поддерживают своих</span>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66"><span>СВОИ / <span style="color: #E5302A">4</span></span><span>зима 2026/27</span></div>
+</div></template>
+<template data-title="Едут отмечать в горы"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13.2px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 17px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 213px; column-gap: 14.2px; height: 335.1px; flex: 0 0 auto; position: relative">
+<img src="img/9d14bc798a7fcad0c804e24ebc7ca235.jpg" alt="Двое в жёлтых шапках на фоне заснеженных гор" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 60%">
+<div style="display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); row-gap: 14.2px; min-height: 0">
+<img src="img/26c7e1c3ebeaf15fdf713638b22ad7a1.jpg" alt="Заснеженный отель сверху" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 50%">
+<img src="img/6808c854385de32aa6b6ee3fd0ba0875.jpg" alt="Уютный зал ресторана с дровницей" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 50%">
+<img src="img/86b0a1e3d7959f3ad4c4543bfefafca2.jpg" alt="Ужин: блюда и вино на деревянном столе" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 45%">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; line-height: 1; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">Свои здесь…</div>
+<h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 48.3px; letter-spacing: 0.01em; line-height: 1">едут отмечать в горы&nbsp;</h2>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66; position: relative">KRONPLATZ (PLAN DE CORONES), ДОЛОМИТЫ, ИТАЛИЯ<span style="position: absolute; left: 535px; top: -14px; z-index: 2; white-space: nowrap; font-family: 'Bad Script', cursive; font-size: 32.5px; line-height: 1; color: #e5302a; transform: rotate(-4deg); letter-spacing: normal; text-transform: none">Happy New YR</span></div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 25.6px; align-items: center">
+<p style="margin: 0">Новый год на горнолыжном курорте в Италии в компании предпринимателей и инвесторов, можно с семьями и детьми. Шесть дней на Kronplatz: днём катание по широким трассам, вечером ужины, SPA и общение, а в самую ночь — новогодняя вечеринка. Отель в 300 м от подъёмников: бассейн, сауна, джакузи под открытым небом с видом на Альпы, детская игровая.&nbsp;</p>
+<p style="margin: 0; font-style: italic; font-size: 16px; line-height: 1.4">«Весь бизнес основан на доверии. А доверие рождается в сообществе, в живом общении, в совместном проживании опыта»</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; row-gap: 6px; padding: 10px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4">
+<span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Когда</span><span>28.12 – 03.01</span></span>
+<span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Сколько</span><span>от €8 500</span></span>
+<span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Запись</span><a href="https://yrl.ink/jif" style="color: inherit; text-decoration: none"><b style="font-weight: 700">itsyrtime.com/happy-new-yr-2027</b></a></span>
+</div>
+<div style="display: flex; flex-direction: column; padding-top: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">Ещё с YR этой зимой</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384">itsyrtime.com</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; padding-top: 8px"><img src="img/426ba8005f317307d5c27cd8f68301d3.jpg" alt="Участники Open.Space на общем фото у доски с темами" style="display: block; width: 100%; height: 150px; object-fit: cover; object-position: 36.3375% 0%; object-view-box: inset(0% 8.6167% 13.9823% 4.9183%)"><div style="display: flex; flex-direction: column; gap: 7px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1; color: #E5302A">5–6.02</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 12.6px; letter-spacing: 0.08em; text-transform: uppercase">Open.Space Dubai</span></div><span style="font-size: 11.4px; line-height: 1.35; color: #7A6F66">Конференция без сцены: темы приносят участники. На русском. <a href="https://yrl.ink/thv" style="font-family: 'Tenor Sans', sans-serif; font-size: 10px; letter-spacing: 0.04em; text-decoration: none">itsyrtime.com/os/dubai2027</a></span><div style="margin-top: 4px; padding-top: 8px; border-top: 1.5px dotted #E5302A; display: flex; flex-direction: column; gap: 5px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 15px; line-height: 1; color: #E5302A">23.01–02.02</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11.6px; letter-spacing: 0.08em; text-transform: uppercase">А ещё Venture Trip: ЮАР</span></div><span style="font-size: 11.4px; line-height: 1.35; color: #7A6F66">Путешествие с бизнес-программой: Кейптаун, винодельни, сафари, водопад Виктория. <a href="https://itsyrtime.com/vt/southafrica2027" style="font-family: 'Tenor Sans', sans-serif; font-size: 10px; letter-spacing: 0.04em; text-decoration: none">itsyrtime.com/vt/southafrica2027</a></span></div></div></div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Сергей Богданов — вывозит!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Управляющий партнёр венчурного фонда Yellow Rocks! и основатель сообщества It’s YR time: регаты, Venture Trip и встречи предпринимателей и инвесторов.</p>
+
+</div>
+
+<img src="img/af7992512628e8f62010121736d587ca.jpg" alt="Сергей Богданов" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / 5</span>
+</div></div>
+
+</div></template>
+<template data-title="Запускают · мечтают"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 13.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div><h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0.01em">запускают</h2></div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6F66; text-align: right; line-height: 1.6">запуски<br>осень 2026</div>
+</div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 22px; border-top: 1px solid #1A1714; padding-top: 12px; height: 305px">
+<img src="img/ebd7ac1d9847eea7b7f50a20db854cac.jpg" alt="Хозяйка Lineup у витрины с надписью «Christmas comes first. We’re next»" style="display: block; width: 258px; height: 261px; object-fit: cover; object-position: 50% 55%">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 468px; align-items: flex-start; position: relative; height: 261px"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">Ждём запуска</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">t.me/attractionpole</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 30px; line-height: 1.15; letter-spacing: 0.01em">Lineup в Пенише</div><p style="margin: 0; font-size: 13px; line-height: 1.5; width: 400px">Кафе в ста метрах от океана, сделанное с нуля. Название — из серфинга: лайнап — это когда сидишь в воде, ждёшь свою волну и болтаешь с соседями. Вот это ощущение и хотят перенести на берег: кофе, еда, стаканчик с собой — и к океану. А над террасой вместо маркиз будут настоящие яхтенные паруса.&nbsp;</p><div style="margin-top: auto"><div style="display: flex; align-items: center; gap: 12px"><img src="img/fc1e97e836ff0eaf05142330abdadd8a.jpg" alt="Алёна, хозяйка Lineup" style="flex: 0 0 auto; display: block; width: 60px; height: 60px; border-radius: 50%; object-fit: cover; object-position: 45% 35%"><div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-size: 13px; line-height: 1.45; color: #1A1714">«Здание должны были сдать больше года назад, поэтому пока на стекле висит «Christmas comes first. We’re next»»</div><div style="font-family: 'Bad Script', cursive; font-size: 19px; line-height: 1.1; color: #1A1714">Алёна, хозяйка Lineup</div></div></div></div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 14px; align-content: start; border-top: 1px solid #1A1714; padding-top: 12px; height: 322px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">Запуск</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">yarik-nri.vercel.app</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1.15; letter-spacing: 0.01em">Мастер настольных ролевых игр</div><p style="margin: 0; font-size: 12px; line-height: 1.45">Сыну Наташи Бабаевой 19 и он водит ДнД — в Порту за столом и онлайн в Дискорде. За плечами больше 200 сессий, клуб Portal, фестивали и собственные игровые системы. А теперь — и свой сайт, где можно записаться на ваншот или целую кампанию. Подростковые проекты — особенная любовь ❤️</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">Запуск</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">youtube.com/@namnevnaim</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1.15; letter-spacing: 0.01em">Намневнайм</div><p style="margin: 0; font-size: 12px; line-height: 1.45">Наташа Бабаева давно ушла из найма и с тех пор делает свои проекты — «Школу ченджеров» и Telegram-канал «Бабаева, к доске!». 29 ноября она запустила YouTube-канал об альтернативной карьере: о тех, кто работает на себя и этим зарабатывает. Первое видео — её личная история выхода из найма.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">Запуск</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">instagram.com/antitza</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1.15; letter-spacing: 0.01em">Liberty Publishing</div><p style="margin: 0; font-size: 12px; line-height: 1.45">В Лиссабоне появилось своё русскоязычное издательство: Анна Алешковская открыла его при книжном Liberty Books. Начали с современной португальской прозы, первая книга — «Квартал» Гонсалу М. Тавареша. С 2027-го — и обратно: русскоязычных авторов переведут на португальский и испанский.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">Запуск</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">enrollia.pt</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 17px; line-height: 1.15; letter-spacing: 0.01em">Enrollia</div><p style="margin: 0; font-size: 12px; line-height: 1.45">Enrollia — семейный проект, который Женя Ракитин запускает вместе с дочерью Миланой этой зимой! Сервис помогает семьям экспатов найти международные школы (и получить там место!), а также репетиторов, психотерапевтов, детские лагеря — в общем, то, что поможет семье почувствовать, что она находится именно там, где должна быть 🤗</p></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #1A1714; padding-top: 12px; height: 297px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 13.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div><h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 36px; line-height: 1; letter-spacing: 0.01em">мечтают</h2></div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6F66; text-align: right; line-height: 1.6">и ищут <br>единомышленников!</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 18px; align-items: stretch">
+<div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+<div style="position: relative; height: 96px"><img src="img/5370b93ac34cfb45edfddac88555d378.jpg" alt="Мастерская мечты, иллюстрация" style="display: block; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; right: 5px; bottom: 4px; font-family: 'Tenor Sans', sans-serif; font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #FFFFFF; text-shadow: 0 1px 4px rgba(0,0,0,0.6)">иллюстрация мечты</span><img src="img/80e711acad2c559bb8e23fda04a41c1e.jpg" alt="Константин" style="position: absolute; left: 10px; bottom: -22px; width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 3px solid #FFFFFF"></div>
+<div style="padding-left: 72px; min-height: 26px; display: flex; flex-direction: column; gap: 1px"><span style="font-family: \'Bad Script\', cursive; font-size: 19px; line-height: 1.1">Костя Исмагилов</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">instagram.com/kiism</span></div>
+
+<p style="margin: 0; font-size: 12px; line-height: 1.45">Мечтает организовать общественную столярную мастерскую, в которой можно было бы отвести душу и поработать РУКАМИ (еще и в хорошей компании)</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+<div style="position: relative; height: 96px"><img src="img/79cd30dbb793cfcc097d78f91f780d8e.jpg" alt="Мастерская мечты, иллюстрация" style="display: block; width: 100%; height: 100%; object-fit: cover"><span style="position: absolute; right: 5px; bottom: 4px; font-family: 'Tenor Sans', sans-serif; font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #FFFFFF; text-shadow: 0 1px 4px rgba(0,0,0,0.6)">иллюстрация мечты</span><img src="img/b56a04170016c876ead52a11cb99b705.jpg" alt="Ксюша" style="position: absolute; left: 10px; bottom: -22px; width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 35%; border: 3px solid #FFFFFF"></div>
+<div style="padding-left: 72px; min-height: 26px; display: flex; flex-direction: column; gap: 1px"><span style="font-family: \'Bad Script\', cursive; font-size: 19px; line-height: 1.1">Ксюша Гречко</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">instagram.com/ks_grechko</span></div>
+
+<p style="margin: 0; font-size: 12px; line-height: 1.45">Мечтает о мастерской в Кашкайше, где можно работать с аэрографией и которую другие могли бы использовать под СВОИ творческие нужды.</p>
+</div>
+<div style="background: #F7F3EC; padding: 16px; display: flex; flex-direction: column; gap: 8px; justify-content: center"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 20px; line-height: 1.15">А о чём мечтаете вы?</div><p style="margin: 0; font-size: 12.4px; line-height: 1.45">Расскажите в <a href="https://t.me/svoi_pt_bot" style="color: inherit; text-decoration: none"><b>t.me/svoi_pt_bot</b></a> — самые интересные мечты попадут в следующий выпуск)</p></div>
+</div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / <span style="color: #E5302A">6</span></span>
+</div>
+</div></template>
+<template data-title="Гоняют"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13.2px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 17px">
+<div style="height: 340px; flex: 0 0 auto; position: relative">
+<img src="img/96a567d135c7a5bced51dbd2ba97cab3.jpg" alt="Подиум этапа в Палмеле: участники Yellow Garage" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40.0953% 59.9794%; object-view-box: inset(45.4851% 12.644% 30.3494% 8.4629%)">
+<span style="position: absolute; left: 440px; bottom: 33px; z-index: 2; white-space: nowrap; font-family: 'Bad Script', cursive; font-size: 32px; line-height: 1; color: #FFFDF8; transform: rotate(-4deg); text-shadow: 0 1px 10px rgba(30,20,12,0.5)">газ в пол!</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 25.6px; align-items: stretch; height: 363px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 8.5px; margin-bottom: 8px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; line-height: 1; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">Свои здесь…</div>
+<h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 48.3px; letter-spacing: 0.01em; line-height: 1">гоняют</h2>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Yellow Garage · Karting by YR!</div>
+</div>
+
+<p style="margin: 0">Yellow Garage — картинговая серия Yellow Rocks! для предпринимателей, инвесторов и друзей сообщества. Каждый этап — на новом картодроме Португалии: Монтижу, Лоуринья, Палмела. Сначала три квалификации на время, потом гонки в группах от быстрых к медленным. А во второй гонке решётку переворачивают — и последние стартуют первыми.</p>
+<p style="margin: 0; text-indent: 1em">Опыт за рулём не нужен: «нулевой экспириенс — не помеха». А после финиша — напитки и знакомства, ради которых всё и затевалось) А в 2027-м у серии уже второй сезон!</p>
+</div>
+<img src="img/1b85f1d6a1f134f3fe263aae8cd1cc06.jpg" alt="Карты на старте заезда" style="display: block; width: 100%; height: 356px; min-height: 360px; object-fit: cover; object-position: 65.1964% 20.0946%; object-view-box: inset(7.4241% 1.7746% 29.5216% 3.3243%)">
+</div>
+<div style="background: #F7F3EC; padding: 14px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; height: 103px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">А зимой</span><span style="font-family: 'Tenor Sans', sans-serif; font-size: 26px; line-height: 1.05; white-space: nowrap">на симуляторах</span></div>
+<div style="display: flex; flex-direction: column; gap: 9px; min-width: 0"><p style="margin: 0; font-size: 13px; line-height: 1.45">В межсезонье планируется заезд на симуляторах по легендарной трассе Эшторила. Напитки, закуски — и никаких довесов: на симуляторе все в равных условиях, без балласта.</p><div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 4px; padding: 7px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Анонс</span><span>подпишитесь на бота, чтобы не пропустить</span><a href="https://t.me/yellow_garage_bot" style="color: inherit; text-decoration: none"><b style="font-weight: 700">t.me/yellow_garage_bot</b></a></div></div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Женя Ракитин — мастер!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Fractional CMO и сооснователь Point of You. Вместе с Сергеем Богдановым организует Yellow Garage.</p>
+
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5; font-style: italic">«Люблю покер, картинг, гонки и рок!»</p>
+
+</div>
+
+<img src="img/ca49d230f9d1778c19369fba61a1ef4f.jpg" alt="Женя Ракитин" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>СВОИ / <span style="color: #E5302A">7</span></span>
+<span>зима 2026/27</span>
+</div></div>
+</div></template>
+<template data-title="Ходят в баню"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'Tenor Sans', sans-serif; padding: 27px; display: flex; flex-direction: column; gap: 11.4px">
+
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 397.6px minmax(0, 1fr); gap: 14.2px; flex: 1 1 auto; min-height: 0">
+<img src="img/937a44cdb91d30a04fcbc4c4b92d3d29.jpg" alt="Гости в горячей купели среди сосен в сумерках" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+<img src="img/b3c07602d4027a5cafa3a6f336a7033f.jpg" alt="Вход в банный купол с полотняными занавесами" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+<div style="position: relative; overflow: hidden; grid-column: 1 / -1; min-height: 0">
+<img src="img/df682301df0f604fac24062c110c728b.jpg" alt="Гости отдыхают на каменной террасе под соснами" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%">
+</div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; font-family: 'Tenor Sans', sans-serif; display: flex; justify-content: space-between; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>СВОИ / <span style="color: #E5302A">8</span></span>
+<span>зима 2026/27</span>
+</div>
+
+<span style="position: absolute; left: 49.7px; top: 1019.6px; z-index: 2; white-space: nowrap; font-family: 'Bad Script', cursive; font-size: 35.0px; line-height: 1; color: #FBF4E6; transform: rotate(-4deg)">вот она, Дома</span>
+</div></template>
+<template data-title="Ходят в баню"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; padding: 27px; display: flex; flex-direction: column; gap: 11.4px">
+
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 25.6px; height: 817.9px">
+<img src="img/f297bb889f6db41b3c854d3a80f847a9.jpg" alt="Двое с дубовыми вениками у входа в баню" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+<div style="display: flex; flex-direction: column; gap: 11.4px; position: relative">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A; width: 373.5px; height: 203.1px"><br><br><br><br><br><br><br><br><br>Свои здесь…</div>
+<h2 style="margin: -2.8px 0 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 48.3px; letter-spacing: 0.01em; line-height: 1">ходят в баню</h2>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">DOMA PORTUGAL | ATMOS</div>
+
+<p style="margin: 2.8px 0 0; font-size: 12px; line-height: 1.5; font-family: 'Tenor Sans', sans-serif">DOMA — лесное поместье в 30 минутах от Лиссабона: номера и глэмпинг, пекарня, бистро, коворкинг и лесные тропы. Его купило сообщество через краудфандинг, чтобы построить место, где люди по-настоящему встречаются.<br><br>Баня здесь — ATMOS Forest Spa: ароматные парные, ледяная ванна под открытым небом и горячая купель.<br><br>Сеансы с ведущим: пар с живой музыкой, звукотерапией, вечерние круги. Можно прийти на сеанс, на день или с ночёвкой.<br><br>Сеансы идут 5–6 раз в неделю, и среди гостей много своих: баня давно стала магнитом для slavic экспатов.<br><br>А этой зимой в DOMA можно собрать и своё событие, даже на несколько человек: баня и ужин с друзьями, день рождения или другой повод компанией. Для презентаций и встреч можно договориться о коворкинге.</p><div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; row-gap: 6px; padding: 10px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4; margin-top: auto"><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Попасть в баню</span><b style="font-weight: 700">atmos-steam.com/portugal</b></span><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Своё событие</span><b style="font-weight: 700">connect@doma.pt</b></span></div>
+<span style="position: absolute; left: 1px; top: 676px; z-index: 2; white-space: nowrap; font-family: 'Bad Script', cursive; font-size: 28px; line-height: 1; color: #E5302A; transform: rotate(-5deg); display: inline-flex; align-items: center; gap: 8px">А после бани — булочки!<svg aria-hidden="true" width="58" height="26" viewBox="0 0 58 26" fill="none" stroke="#E5302A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16 C14 9 30 18 44 12 C48 10.5 51 10 54 10"></path><path d="M46 4 L55 10 L47 17"></path></svg></span></div>
+</div>
+
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Егор Руди — объединяет</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">«Мы построили баню церемониальную. В бане все без галстуков, тело у всех одно. И это тоже способствует встрече». Егор — сооснователь Профи.ру, сообщества Шмит16 и DOMA Portugal.</p>
+
+</div>
+
+<img src="img/6700ee7cdcb7fe07d6748044007ec820.jpg" alt="Егор Руди" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / <span style="color: #E5302A">9</span></span>
+</div></div>
+
+
+<svg aria-hidden="true" width="36.9" height="48.3" viewBox="0 0 26 34" fill="none" stroke="#E5302A" stroke-width="1.6" stroke-linecap="round" style="position: absolute; left: 667.4px; top: 143.4px; transform: scale(0.85)"><path d="M5 32 C1 26 9 22 5 16 C1 10 9 6 5 1"></path><path d="M13 32 C9 26 17 22 13 16 C9 10 17 6 13 1"></path><path d="M21 32 C17 26 25 22 21 16 C17 10 25 6 21 1"></path></svg>
+</div></template>
+<template data-title="Завтракают"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 13.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div><h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0.01em">завтракают в лесу</h2></div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6F66; text-align: right; line-height: 1.6">DOMA Bakery<br>Мафра</div>
+</div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 22px; padding-top: 12px; border-top: 1px solid #1A1714">
+<div style="display: grid; grid-template-rows: 1fr 1fr 1fr; row-gap: 12px; height: 478px">
+<img src="img/6f8d7be94cf98a2830bbecf9e7268786.jpg" alt="Девушка с удовольствием ест синнабон в пекарне DOMA" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 39.3405%">
+<div style="position: relative; min-height: 0"><img src="img/4b66338b3069b36303c31216bb5b2c3c.jpg" alt="Café, пёс пекарни, валяется на солнце" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 98.5244%"><span style="position: absolute; right: 8px; bottom: 6px; font-family: 'Bad Script', cursive; font-size: 19px; line-height: 1; color: #FFFFFF; text-shadow: 0 1px 6px rgba(0,0,0,0.55); transform: rotate(-4deg)">это Café)</span></div>
+<img src="img/21cd7ef1730be8df239dc68e92ee16f6.jpg" alt="Свежие булочки с корицей и сахаром на противне в пекарне DOMA" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 68%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0; height: 396px">
+
+
+
+<p style="margin: 0; font-size: 13px; line-height: 1.5; height: 98px"><br>После бани в DOMA (или просто в субботу утром) лучше всего зайти в пекарню. Закваску здесь кормят каждое утро в 6:30, тесто медленно бродит — сначала в тепле, потом до 16 часов в холодильнике, и печётся только на следующий день. Буханку можно забрать с собой.</p><p style="margin: 0; font-size: 13px; line-height: 1.5; text-indent: 1em; height: 128px">Круассаны — на муке каменного помола и сливочном масле, кофе — только specialty, его варят под заказ. Завтракают за общим семейным столом: дети, взрослые и собаки. А у самой пекарни есть свой пёс, его зовут Café)</p><div style="flex: 0 0 auto; margin-top: auto; height: 164px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Алина Аронович</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Соосновательница и CEO DOMA Portugal. Пекарня детище Алины</p>
+
+</div>
+
+<img src="img/1d33da444731ab50e7e0c2d4ee6ef0fb.jpg" alt="Алина Аронович" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; row-gap: 6px; padding: 10px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4"><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Instagram</span><b style="font-weight: 700">@bakery.bistro.doma</b></span></div>
+</div>
+</div>
+<div aria-hidden="true" style="flex: 0 0 auto; height: 0; border-top: 1px solid #1A1714"></div>
+<div style="flex: 0 0 auto; width: 740px; height: 466px; position: relative; overflow: hidden"><div style="position: absolute; left: 0; top: 0; width: 794px; height: 500px; transform: scale(0.9320); transform-origin: 0 0"><div style="width: 794px; height: 500px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; font-family: 'PT Serif', serif">
+<div style="position: absolute; right: 0; top: 0; bottom: 0; width: 330px; overflow: hidden"><img src="img/78e581e1e9810c7cfb77e5a438543728.jpg" alt="Блин со сливочным сыром и ломтиками солёного лосося с зелёным луком" style="width: 100%; height: 100%; object-fit: cover; object-position: 53.8022% 83.3563%; object-view-box: inset(37.8863% 20.9974% 7.5647% 24.4537%)"></div>
+<div style="position: absolute; left: 32px; right: 362px; top: 30px; bottom: 26px; display: flex; flex-direction: column; color: #1A1714">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">СВОИ ЗДЕСЬ…</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0.005em; margin-top: 12px">готовят</div><div style="font-family: 'Bad Script', cursive; font-size: 27px; line-height: 1; letter-spacing: 0.005em; margin-top: 12px">солёный лосось от Егора Руди</div>
+
+<div style="display: grid; grid-template-columns: 138px minmax(0, 1fr); column-gap: 20px; margin-top: auto">
+<div style="display: flex; flex-direction: column"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: #1A1714; padding-bottom: 7px; border-bottom: 0.75px solid #1A1714">Понадобится</div><div style="padding-top: 4px"><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">лосось — самый лучший кусок</div><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">2 кг соли</div><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">1 кг сахара</div><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">перчатки</div><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">бумажные салфетки</div><div style="font-size: 12.4px; line-height: 1.45; padding: 3.5px 0; border-bottom: 0.5px solid #E2D9CC">вакууматор</div></div></div>
+<div style="display: flex; flex-direction: column"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: #1A1714; padding-bottom: 7px; border-bottom: 0.75px solid #1A1714">Приготовление</div><div style="padding-top: 3px">
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 15px; line-height: 1.1; color: rgb(229, 48, 42)">01</span><span style="font-size: 12.2px; line-height: 1.42">Смешайте соль с сахаром два к одному: только с солью — «кислит».</span></div>
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 15px; line-height: 1.1; color: #E5302A">02</span><span style="font-size: 12.2px; line-height: 1.42">Соли много не зря: она вытягивает жидкость, и текстура получается плотной.</span></div>
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 15px; line-height: 1.1; color: #E5302A">03</span><span style="font-size: 12.2px; line-height: 1.42">В перчатках закопайте лосося в смесь целиком — и снизу, и сверху.</span></div>
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 15px; line-height: 1.1; color: #E5302A">04</span><span style="font-size: 12.2px; line-height: 1.42">Оставьте на 12 часов.</span></div>
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 15px; line-height: 1.1; color: rgb(229, 48, 42)">05</span><span style="font-size: 12.2px; line-height: 1.42">Утром — сразу к лососю. Чуть обмойте и промокните салфетками.</span></div>
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; padding: 4px 0"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 15px; line-height: 1.1; color: #E5302A">06</span><span style="font-size: 12.2px; line-height: 1.42">Нарежьте, завакуумируйте и уберите в холодильник ещё на 12 часов, а лучше на сутки.</span></div>
+</div></div>
+</div>
+</div>
+<span style="position: absolute; left: 500px; bottom: 40px; z-index: 3; font-family: 'Bad Script', cursive; font-size: 27px; line-height: 1.05; color: #FFFFFF; text-shadow: 0 1px 8px rgba(0,0,0,0.55); transform: rotate(-5deg); transform-origin: left">готово<br>через сутки</span>
+</div></div></div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>СВОИ / <span style="color: #E5302A">10</span></span>
+<span>зима 2026/27</span>
+</div>
+</div></template>
+<template data-title="Привлекают · снимают"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 13.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div><h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0.01em">привлекают</h2></div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6F66; text-align: right; line-height: 1.6">инвестиции<br>осень 2026</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; border-top: 1px solid #1A1714; padding-top: 12px; height: 314px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">От фонда</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap">instagram.com/igormesh</span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 20px; line-height: 1.15; letter-spacing: 0.01em">AI Realty Global: первый чек от AltaIR</div><p style="margin: 0; font-size: 12.6px; line-height: 1.5; height: 132px">Игорь Мещанинов много лет продаёт недвижимость в Лиссабоне и Кашкайше — а теперь строит под это AI-стартап: реклама объектов с помощью ИИ и каталог риелторов. В начале ноября он объявил о первых инвестициях от AltaIR Capital Игоря Рябенького. До этого — топ-25 из 500 в AltaLab. Сумму не раскрывают, дальше — новые чеки.</p><div style="font-size: 13px; line-height: 1.45; color: #1A1714">«Иногда, когда тебе дают деньги, надо брать и бежать делать»</div><div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end; height: 51px"><div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-family: 'Bad Script', cursive; font-size: 19px; line-height: 1.1; color: #1A1714">Игорь Мещанинов</div></div><img src="img/86ab54525688ad5629775f9bb53ed17c.jpg" alt="Игорь Мещанинов" style="flex: 0 0 auto; display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 35%"></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0"><div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; color: #E5302A">От ангелов</span><span style="margin-left: auto; font-family: 'Tenor Sans', sans-serif; font-size: 9.5px; letter-spacing: 0.04em; color: #9C9384; white-space: nowrap"><a href="https://thefintechtimes.com/fiz-co-founder-petr-kutis-on-the-layer-after-the-payment/" style="color: inherit; text-decoration: none">thefintechtimes.com</a></span></div><div style="font-family: 'Tenor Sans', sans-serif; font-size: 20px; line-height: 1.15; letter-spacing: 0.01em">FIZ: бухгалтерия без страха — и без венчура</div><p style="margin: 0; font-size: 12.6px; line-height: 1.5; height: 133px">Пётр Кутис, основатель Onetwotrip, сделал бизнес из страха перед португальской бухгалтерией. FIZ выставляет сертифицированные счета, подаёт декларации по IVA и соцстраху и всё объясняет на шести языках. Деньги — от основателей, семьи, друзей и бизнес-ангелов: фондам пока сознательно отказали. Уже 20+ тысяч пользователей.</p><div style="font-size: 13px; line-height: 1.45; color: #1A1714; width: 359px; height: 33px">«Мы пытаемся убить в людях страх бухгалтерии»</div><div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end"><div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><div style="font-family: 'Bad Script', cursive; font-size: 19px; line-height: 1.1; color: #1A1714">Пётр Кутис</div></div><img src="img/ab23a7012ff735f6c89255ec85b790f6.jpg" alt="Пётр Кутис" style="flex: 0 0 auto; display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 40%"></div></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #1A1714; padding-top: 12px; height: 421px; width: 740px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 7px"><div style="font-family: 'Tenor Sans', sans-serif; font-size: 13.5px; line-height: 1; letter-spacing: 0.3em; text-transform: uppercase; color: #E5302A">Свои здесь…</div><h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 0.01em">снимают</h2></div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6F66; text-align: right; line-height: 1.6">Real Founders<br><span style="letter-spacing: 0.04em; text-transform: none; color: #9C9384">t.me/katyagrows</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 22px; align-items: start">
+<img src="img/028d746764a5dfb3e7bc0dfe814cf141.jpg" alt="Съёмка интервью: двое за столиком у окна с видом на Тежу, свет и камера" style="display: block; width: 740px; height: 252px; object-fit: cover; object-position: 45% 62%">
+<div style="display: flex; flex-direction: column; gap: 14px">
+
+
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 13.2px; line-height: 1.5; width: 740px; height: 59px">Катя за время WebSummit записала в Португалии 3 фильма-интервью для своего YouTube-канала «Катя собирает Real Founders»: Стёпа Гершуни (CyberFund), Игорь Рябенький (AltaIR Capital), Иван Марьясин (Monite), а часть съемок проходила в DOMA.</p><div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; row-gap: 6px; padding: 8px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4; width: 486px"><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(229, 48, 42)">Ждём фильмы на канале</span><b style="font-weight: 700">youtube.com/@KatyaAndRealFounders</b></span><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(229, 48, 42)"><br></span></span></div><div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Катя Курашева — собирает!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Основательница R-Founders и автор подкаста «Катя собирает Real Founders».</p>
+
+</div>
+
+<img src="img/7a7a878167a7804113096274d0846260.jpg" alt="Катя Курашева" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>СВОИ / <span style="color: #E5302A">11</span></span>
+<span>зима 2026/27</span>
+</div></div>
+</div></template>
+<template data-title="Скучают по снегу"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'Tenor Sans', sans-serif; padding: 27px; display: flex; flex-direction: column; gap: 11.4px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 470px minmax(0, 1fr); gap: 14px; flex: 1 1 auto; min-height: 0">
+<img src="img/80b32d1f9d3ac2d159b5282af8b79ec5.jpg" alt="Девушка среди заснеженных елей" style="display: block; width: 100%; height: 100%; filter: saturate(0.850) sepia(0.084) contrast(0.964) brightness(1.024); object-fit: cover; object-position: 50% 45%">
+<img src="img/a00db2daad14725a5fc5114d00741713.jpg" alt="Белая собака и рука с кольцом в машине" style="display: block; width: 100%; height: 100%; filter: saturate(0.850) sepia(0.084) contrast(0.964) brightness(1.024); object-fit: cover; object-position: 0% 93.7885%; object-view-box: inset(23.087% 22.3706% 1.529% 0%)">
+<div style="position: relative; overflow: hidden; grid-column: 1 / -1; min-height: 0">
+<img src="img/d1f18772f98574a4f402f86f86bb4d24.jpg" alt="Дорога к тоннелю в заснеженной скале" style="display: block; width: 100%; height: 100%; filter: saturate(0.850) sepia(0.084) contrast(0.964) brightness(1.024); object-fit: cover; object-position: 50% 45%">
+</div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 11px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>СВОИ / 12</span>
+<span>зима 2026/27</span>
+</div>
+
+</div></template>
+<template data-title="Скучают по снегу"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; padding: 27px; display: flex; flex-direction: column; gap: 11.4px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 25.6px; height: 818px">
+<img src="img/4c06d1eb5c14eb77e069e05b68a16c0e.jpg" alt="Белая собака выглядывает из красного кабриолета среди заснеженных елей" style="display: block; width: 100%; height: 100%; filter: saturate(0.850) sepia(0.084) contrast(0.964) brightness(1.024); object-fit: cover; object-position: 99.8963% 0%; object-view-box: inset(0% 0.0539% 17.6039% 51.9719%)">
+<div style="display: flex; flex-direction: column; gap: 11px; position: relative">
+<div style="margin-top: 150px; font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">Свои здесь…</div>
+<h2 style="margin: -2px 0 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 46px; letter-spacing: 0.01em; line-height: 1">скучают по снегу</h2>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">Серра-да-Эштрела · Португалия</div>
+<div style="margin-top: 4px; display: flex; flex-direction: column; gap: 6px; font-size: 12.6px; line-height: 1.5"><p style="margin: 0">Я нашла свой самый красивый в жизни снег тут, в Португалии. После поездки в Серра-да-Эштрела прошлой зимой я ещё несколько недель скидывала друзьям фото с заснеженными ёлками и вопросом «угадай, где» и собирала коллекцию неправильных и далеких ответов)</p><p style="margin: 0; text-indent: 1em">Снег есть всего в 3 часах от Лиссабона и в 2 от Порту, если знать когда и как до него доехать.</p><p style="margin: 0; text-indent: 1em">Снег в Португалии — это одновременно и долгожданное чудо, и (почти) непреодолимая угроза, из-за которой перекрывают те дороги, по которым до него можно добраться!</p><p style="margin: 0; text-indent: 1em">Зато из-за этого семейная поездка превращается в настоящее приключение и трогательный квест)</p></div>
+<p style="margin: auto 0 0; padding-top: 11px; border-top: 1.5px dotted #E5302A; font-style: italic; font-size: 14px; line-height: 1.45">Где искать эти ёлки, по какой дороге ехать, если всё перекрыто, в каком отеле поселиться и по какой рождественской деревне погулять — в <b>гайде Point of You</b>.</p><div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 4px; padding: 7px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(229, 48, 42)">Гайд ищите на</span><b style="font-weight: 700">t.me/pointofyou_portugal</b></div>
+<span style="position: absolute; left: 1px; top: 596px; width: 243px; z-index: 2; font-family: 'Bad Script', cursive; font-size: 20px; line-height: 1.1; color: #e5302a; transform: rotate(-3deg); position: absolute; margin: 0px; box-sizing: border-box">Не забудьте тёплые носочки для всех, включая… машину!</span></div>
+</div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Point of You — делится!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Гайды по Португалии с рекомендациями мест от классных людей: речные пляжи, римские руины, романтические пикники и снежные ёлки. Свой гайд можно собрать на pointofyou.world или в Telegram-боте.</p>
+
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5; font-style: italic">«Создавай, шерь, люби!»</p>
+
+</div>
+
+<img src="img/2fa5d5933c90b2d2e95f60f5b3163901.jpg" alt="Point of You" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / <span style="color: #E5302A">13</span></span>
+</div></div>
+</div></template>
+<template data-title="Едят"><style>a{color:#F3C98F}a:hover{color:#FFFFFF}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #1C1410; color: #FBF4E6; font-family: 'PT Serif', serif; text-shadow: 0 1px 10px rgba(20,12,8,0.55)">
+<img src="img/0e2d96561d3e0601cfffc53f74b410c2.jpg" alt="Сад Borboleta вечером: гирлянды, костёр, гости за столиками" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%">
+<div style="position: absolute; inset: 0; background: rgba(20,12,8,0.3)"></div>
+
+
+
+
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 36.9px 31.2px 27px; display: flex; flex-direction: column; justify-content: space-between">
+
+<div style="display: flex; flex-direction: column; gap: 5.7px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 15.6px; letter-spacing: 0.32em; text-transform: uppercase">Свои здесь…</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 62px; letter-spacing: 0.01em; line-height: 0.9; margin-left: -5.7px">Borboleta</div>
+
+</div><div style="display: flex; flex-direction: column; gap: 8.5px; font-family: 'Tenor Sans', sans-serif; font-size: 13.2px; line-height: 1.35; letter-spacing: 0.16em; text-transform: uppercase; height: 768px; position: relative"><span>Бистрономия по сезонам</span><span>Открытая кухня и сад с гирляндами</span><span style="position: absolute; left: 16px; top: 128px; z-index: 2; white-space: nowrap; font-family: &quot;Bad Script&quot;, cursive; font-size: 30px; line-height: 1; color: rgb(243, 201, 143); transform: rotate(-6deg); letter-spacing: normal; text-transform: none">просите столик в саду</span></div>
+
+<div style="display: flex; flex-direction: column; gap: 19.9px; max-width: 454.4px">
+
+
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 17px">
+
+<div style="padding-top: 14.2px; border-top: 1px solid rgba(251,244,230,0.6); font-family: 'Tenor Sans', sans-serif; font-size: 13.2px; line-height: 1.4; letter-spacing: 0.18em; text-transform: uppercase">Бронь в профиле <span style="color: #F3C98F">@borboleta.porto</span></div>
+<div aria-hidden="true" style="height: 11px"></div>
+<div style="position: absolute; left: 31px; right: 31px; bottom: 27px; z-index: 3; display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #E6D8C4">
+<span>зима 2026/27</span>
+<span>СВОИ / <span style="color: #F3C98F">14</span></span>
+</div>
+</div>
+</div></div></template>
+<template data-title="Едят"><style>a{color:#E5302A}a:hover{color:#1A1714}</style><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFFFFF; color: #1A1714; font-family: 'PT Serif', serif; font-size: 13.2px; line-height: 1.5; padding: 27px; display: flex; flex-direction: column; gap: 17px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 241.4px; column-gap: 14.2px; height: 391px; flex: 0 0 auto">
+<img src="img/292caf781ea7e5c074505cdd50b53d0a.jpg" alt="Длинный стол в Borboleta, свечи и бокалы" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 55%">
+<div style="display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 14.2px; min-height: 0">
+<img src="img/70d519e57047bfab5d7089694328589e.jpg" alt="Зал с рождественским венком и гостями" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 40%">
+<img src="img/41f8b22ec64fd4b6fe4e4bf0f905619b.jpg" alt="Десерт с шариком мороженого" style="display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 34.9345%">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 14.4px; line-height: 1; letter-spacing: 0.24em; text-transform: uppercase; color: #E5302A">Свои здесь…</div>
+<h2 style="margin: 0; font-weight: 400; font-family: 'Tenor Sans', sans-serif; font-size: 48.3px; letter-spacing: 0.01em; line-height: 1">ужинают в Порту</h2>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6F66">BORBOLETA, ПОРТУ</div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 230px; column-gap: 25.6px; align-items: center"><div style="display: flex; flex-direction: column; gap: 8.5px"><p style="margin: 0">Borboleta — ресторан Яны Корзун и Кати Плотниковой у садов Хрустального дворца в Порту. Бистрономия по сезонам: открытая кухня, небольшие блюда, которыми хочется делиться, и летний сад с гирляндами. <br>Особенность концепции в том, что кухня новая, авторская и интересная как для местных жителей (и португальцев и приезжих), так и для туристов.&nbsp;<br>Рекомендуется попробовать осьминога, паштет и куриную печень от шеф-повара!</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div style="font-style: italic; font-size: 18px; line-height: 1.35">«Немного души во всём, что мы делаем»</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0; border-top: 1.5px dotted #E5302A; border-bottom: 1.5px dotted #E5302A; font-size: 12.6px; line-height: 1.4"><span style="font-family: 'Tenor Sans', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E5302A">Бронь</span><span><b style="font-weight: 700">@borboleta.porto</b>&nbsp;· 926 151 351</span></div></div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14.2px; height: 174px"><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 175px"><img src="img/21ac66f4b45933fd5a42d8bcca8ae2ac.jpg" alt="Осьминог с нутом и паста с креветками в Borboleta" style="display: block; width: 100%; height: 202px; object-fit: cover; object-position: 43.4713% 27.7715%; object-view-box: inset(16.7276% 38.5323% 43.5054% 29.6318%)"></div><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><img src="img/f10d2bbd07ba1f3c6cab602d258cbc1a.jpg" alt="Паштет с поджаренным хлебом, томатами и корнишонами" style="display: block; width: 100%; height: 175px; object-fit: cover; object-position: 60.686% 43.0362%; object-view-box: inset(12.1481% 16.7249% 16.0795% 25.817%)"></div><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><img src="img/682b305cf05fc9371f9ca7283c5d3991.jpg" alt="Тушёное мясо с свежей зеленью на кремовой подушке" style="display: block; width: 100%; height: 175px; object-fit: cover; object-position: 46.3205% 100%; object-view-box: inset(10.879% 15.3809% 0% 13.2723%)"></div></div>
+<div aria-hidden="true" style="margin-top: auto; flex: 0 1 198px; min-height: 0"></div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 27px; z-index: 3; display: flex; flex-direction: column; gap: 17px"><div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #1A1714">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #1A1714">Яна — продвигает!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">Яна приехала в Порту в апреле 2022 года и почти сразу решила остаться. С Катей они полгода искали место и концепцию. Название — про их собственный путь и новое начало, как у бабочки.</p>
+
+</div>
+
+<img src="img/edd5460b1113f70cf1fe8c3b280a664d.jpg" alt="Яна" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #7A6F66">
+<span>зима 2026/27</span>
+<span>СВОИ / 15</span>
+</div></div>
+
+</div></template>
+<template data-title="Поют: Lisbon Jam"><div style="width: 794px; height: 1123px; box-sizing: border-box; position: relative; overflow: hidden; background: #0F1520; color: #FBF4E6; font-family: 'PT Serif', serif">
+<img src="img/3dd3b5b4e5a1b154a8d53269da3991ed.jpg" alt="Lisbon Jam: зал поёт вместе у сцены с гирляндой из лампочек" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,21,32,0.7) 0%, rgba(15,21,32,0.35) 38%, rgba(15,21,32,0.1) 55%, rgba(15,21,32,0.55) 100%)"></div>
+<div style="position: absolute; left: 36px; right: 36px; top: 40px; display: flex; flex-direction: column; gap: 10px; text-shadow: 0 1px 12px rgba(10,12,18,0.55)">
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 15.6px; letter-spacing: 0.32em; text-transform: uppercase; color: #E8B37C">Свои здесь…</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 96px; line-height: 0.9; letter-spacing: 0.01em; margin-left: -4px">поют и играют</div>
+<div style="font-family: 'Tenor Sans', sans-serif; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #F1E8DA">LISBON JAM</div>
+<p style="margin: 14px 0 0; max-width: 430px; font-size: 15px; line-height: 1.5">Раз в полтора-два месяца Лёша Писаревский собирает своих петь: клавиши, гитары, кахон, скрипка — и весь зал хором, от Меладзе и Агутина до Би-2 и любимых песен на английском. Зрителей не бывает, каждый — участник. Петь хорошо не нужно, с детьми можно.</p>
+<span style="margin-top: 18px; font-family: 'Bad Script', cursive; font-size: 30px; line-height: 1.1; color: #E8B37C; transform: rotate(-4deg); transform-origin: left; max-width: 460px">Фальшивить не страшно — страшно не подпевать!</span>
+</div>
+<div style="position: absolute; left: 27px; right: 27px; bottom: 0px; background: #0F1520; color: #FBF4E6; padding: 18px 24px 16px; display: flex; flex-direction: column; gap: 14px; height: 276px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 22px; row-gap: 6px; padding: 10px 0; border-top: 1.5px dotted #E8B37C; border-bottom: 1.5px dotted #E8B37C; font-size: 12.6px; line-height: 1.4"><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E8B37C">анонсы и билеты через ботика</span></span><span style="display: inline-flex; gap: 8px; align-items: baseline"><span><b style="font-weight: 700">t.me/lisbonjambot</b></span></span><span style="display: inline-flex; gap: 8px; align-items: baseline"><span style="font-family: &quot;Tenor Sans&quot;, sans-serif; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #E8B37C">Сайт</span><span><b style="font-weight: 700">lisbonjam.com</b></span></span></div>
+<div style="height: 170px; display: flex; flex-direction: column; justify-content: center"><div style="width: 100%; box-sizing: border-box; display: flex; gap: 25.6px; align-items: center; font-family: 'PT Serif', serif; color: #FBF4E6">
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8.5px">
+<div style="font-family: 'Bad Script', cursive; font-size: 28.8px; line-height: 1.05; color: #FBF4E6">Лёша Писаревский — запевает!</div>
+<p style="margin: 0; font-size: 15.6px; line-height: 1.5">«Я даже не думал, что какой-то проект может приносить мне столько эмоциональной отдачи». Лёша — основатель Lisbon Jam, раньше делал Epic Growth и Mobio, на джемах играет на клавишах.</p>
+
+</div>
+
+<img src="img/9249f8493ea63dbee819c615859ed4e0.jpg" alt="Лёша Писаревский" style="display: block; flex: 0 0 auto; width: 159px; height: 159px; border-radius: 50%; object-fit: cover; object-position: 50% 20%">
+
+
+</div></div>
+<div style="display: flex; justify-content: space-between; font-family: 'Tenor Sans', sans-serif; font-size: 10.8px; line-height: 1; letter-spacing: 0.18em; text-transform: uppercase; color: #C9BBA6"><span>СВОИ / <span style="color: #E8B37C">16</span></span><span>зима 2026/27</span></div>
+</div>
+</div></template>
+</div>
+
+<div class="consent" id="consent" role="dialog" aria-label="Статистика" hidden>
+  <p>Можно мы будем считать, какие страницы читают? Это cookies Google или Яндекса — помогает делать журнал лучше.</p>
+  <div><button id="cYes">Можно</button><button id="cNo" class="ghost">Не надо</button></div>
+</div>
+
+<script>
+/* Счётчики. ID вписываются в build.py (ANALYTICS); пустые — ничего не грузится. */
+window.SVOI_ANALYTICS = /*ANALYTICS*/{"goatcounter": "", "ga4": "", "metrika": ""}/*END*/;
+</script>
+<script>
+{
+  const cfg = window.SVOI_ANALYTICS || {};
+  const log = window.svoiEvents = [];           // для отладки: все события сессии
+  const base = location.origin + location.pathname;
+  const withCookies = !!(cfg.ga4 || cfg.metrika);
+  let consent = null;
+  try { consent = localStorage.getItem('svoi-consent'); } catch (e) {}
+  let started = false, gcq = [];
+
+  function load(src, attr) {
+    const s = document.createElement('script'); s.async = true; s.src = src;
+    if (attr) for (const k in attr) s.setAttribute(k, attr[k]);
+    document.head.appendChild(s); return s;
+  }
+
+  // GoatCounter: без cookies, согласие не нужно
+  if (cfg.goatcounter) {
+    window.goatcounter = { no_onload: true, allow_local: true };
+    const s = load('https://gc.zgo.at/count.js', { 'data-goatcounter': 'https://' + cfg.goatcounter + '.goatcounter.com/count' });
+    s.onload = () => { const q = gcq; gcq = null; q.forEach(gc); };
+  }
+  function gc(o) {
+    if (!cfg.goatcounter) return;
+    if (gcq) { gcq.push(o); return; }
+    try { window.goatcounter.count(o); } catch (e) {}
+  }
+
+  function startCookieCounters() {
+    if (started) return; started = true;
+    if (cfg.ga4) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', cfg.ga4, { send_page_view: false });
+      load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.ga4));
+    }
+    if (cfg.metrika) {
+      window.ym = window.ym || function () { (ym.a = ym.a || []).push(arguments); };
+      ym.l = +new Date();
+      load('https://mc.yandex.ru/metrika/tag.js');
+      ym(+cfg.metrika, 'init', { defer: true, clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+    }
+  }
+  const on = () => started;
+
+  let lastView = null;
+  const stats = window.svoiStats = {
+    pageView(p, title) {
+      log.push({ t: 'view', p, title });
+      lastView = [p, title];
+      gc({ path: location.pathname + '#p' + p, title });
+      if (!on()) return;
+      if (cfg.ga4) gtag('event', 'page_view', { page_location: base + '#p' + p, page_title: title });
+      if (cfg.metrika) ym(+cfg.metrika, 'hit', base + '#p' + p, { title });
+    },
+    event(name, params = {}, opts = {}) {
+      log.push({ t: 'event', name, ...params });
+      if (opts.gc !== false) gc({ path: name, title: name, event: true });
+      if (!on()) return;
+      if (cfg.ga4) gtag('event', name, opts.beacon ? { ...params, transport_type: 'beacon' } : params);
+      if (cfg.metrika) ym(+cfg.metrika, 'reachGoal', name, params);
+    }
+  };
+
+  // Плашка согласия — только если подключены счётчики с cookies
+  if (withCookies) {
+    if (consent === 'yes') startCookieCounters();
+    else if (consent !== 'no') {
+      const box = document.getElementById('consent');
+      box.hidden = false;
+      const answer = yes => {
+        try { localStorage.setItem('svoi-consent', yes ? 'yes' : 'no'); } catch (e) {}
+        box.hidden = true;
+        if (yes) { startCookieCounters(); if (lastView) stats.pageView(...lastView); }
+      };
+      document.getElementById('cYes').addEventListener('click', () => answer(true));
+      document.getElementById('cNo').addEventListener('click', () => answer(false));
+    }
+  }
+}
+</script>
+
+<script>
+{
+  const W = 794, H = 1123, DUR = 650;
+  const tpls = [...document.querySelectorAll('#pages template')];
+  const N = tpls.length;
+  const titles = tpls.map(t => t.dataset.title || '');
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), count = $('count'), scrub = $('scrub'), prevB = $('prev'), nextB = $('next'), hint = $('hint');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrub.max = N;
+
+  const SHADOW_CSS = ':host{display:block;width:calc(794px*var(--s));height:calc(1123px*var(--s));overflow:hidden;position:relative;contain:layout paint}' +
+    '.pg{width:794px;height:1123px;transform:scale(var(--s));transform-origin:0 0}img{-webkit-user-drag:none}';
+
+  function makePage(i) {
+    const host = document.createElement('div');
+    host.className = 'page';
+    host.dataset.i = i;
+    const root = host.attachShadow({ mode: 'open' });
+    const st = document.createElement('style'); st.textContent = SHADOW_CSS;
+    const pg = document.createElement('div'); pg.className = 'pg';
+    pg.appendChild(tpls[i].content.cloneNode(true));
+    root.append(st, pg);
+    return host;
+  }
+
+  // Развороты: обложка одна справа, дальше пары, задняя обложка одна слева
+  const spreads = [[null, 0]];
+  for (let i = 1; i < N - 1; i += 2) spreads.push([i, i + 1]);
+  if (N > 1 && (N - 1) % 2 === 1) spreads.push([N - 1, null]);
+  const spreadOf = p => spreads.findIndex(s => s.includes(p));
+
+  let mode = null, page = 0, spread = 0, busy = false;
+  let book, slotL, slotR, hitL, hitR, strip;
+
+  function pageFromHash() {
+    const m = /^#p(\d+)$/.exec(location.hash);
+    return m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  }
+  function writeHash() {
+    try { history.replaceState(null, '', '#p' + (page + 1)); } catch (e) {}
+  }
+
+  function label() {
+    if (mode === 'spread') {
+      const [a, b] = spreads[spread];
+      const nums = [a, b].filter(x => x !== null).map(x => x + 1);
+      count.textContent = nums.join('–') + ' / ' + N;
+      prevB.disabled = spread === 0; nextB.disabled = spread === spreads.length - 1;
+      book.classList.toggle('noL', prevB.disabled); book.classList.toggle('noR', nextB.disabled);
+    } else {
+      count.textContent = (page + 1) + ' / ' + N;
+      prevB.disabled = page === 0; nextB.disabled = page === N - 1;
+    }
+    scrub.value = page + 1;
+    document.title = 'СВОИ зимой — ' + titles[page];
+    writeHash();
+    track(mode === 'spread' ? spreads[spread].filter(x => x !== null) : [page]);
+    for (const t of document.querySelectorAll('.th')) t.classList.toggle('cur', +t.dataset.i === page);
+  }
+
+  function fit() {
+    const r = stage.getBoundingClientRect();
+    const padX = mode === 'spread' ? 48 : 24, padY = mode === 'spread' ? 32 : 16;
+    const aw = r.width - padX, ah = r.height - padY;
+    const s = mode === 'spread' ? Math.min(aw / (2 * W), ah / H) : Math.min(aw / W, ah / H);
+    document.documentElement.style.setProperty('--s', Math.max(.2, Math.min(s, 2.2)).toFixed(4));
+  }
+
+  function wantMode() {
+    const w = innerWidth, h = innerHeight;
+    return (w >= 820 && w / h >= 1.15) ? 'spread' : 'single';
+  }
+
+  function fill(slot, i) { slot.replaceChildren(); if (i !== null && i !== undefined) slot.appendChild(makePage(i)); }
+  function offset(s) {
+    const [a, b] = spreads[s];
+    return a === null ? 'translateX(calc(var(--pw)*-0.5))' : b === null ? 'translateX(calc(var(--pw)*0.5))' : 'none';
+  }
+
+  function buildSpread() {
+    stage.querySelectorAll('.book,.strip').forEach(e => e.remove());
+    book = document.createElement('div'); book.className = 'book';
+    slotL = document.createElement('div'); slotL.className = 'slot L';
+    slotR = document.createElement('div'); slotR.className = 'slot R';
+    hitL = document.createElement('div'); hitL.className = 'hit L'; hitL.innerHTML = '<span class="corner"></span>';
+    hitR = document.createElement('div'); hitR.className = 'hit R'; hitR.innerHTML = '<span class="corner"></span>';
+    hitL.setAttribute('aria-hidden', 'true'); hitR.setAttribute('aria-hidden', 'true');
+    book.append(slotL, slotR, hitL, hitR);
+    stage.prepend(book);
+    // клик по левой/правой половине листает, но ссылки на полосах остаются ссылками
+    const side = e => { const r = book.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+    book.addEventListener('click', e => {
+      if (e.composedPath().some(n => n.tagName === 'A') || Date.now() - swiped < 400) return;
+      go(side(e));
+    });
+    book.addEventListener('mousemove', e => { const d = side(e); book.classList.toggle('hl', d < 0); book.classList.toggle('hr', d > 0); });
+    book.addEventListener('mouseleave', () => book.classList.remove('hl', 'hr'));
+    // свайп на планшете в альбомной ориентации
+    let x0 = null, swiped = 0;
+    book.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    book.addEventListener('pointerup', e => {
+      if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { swiped = Date.now(); go(dx < 0 ? 1 : -1); }
+    });
+    spread = spreadOf(page);
+    const [a, b] = spreads[spread];
+    fill(slotL, a); fill(slotR, b);
+    book.style.transform = offset(spread);
+  }
+
+  function buildSingle() {
+    stage.querySelectorAll('.book,.strip').forEach(e => e.remove());
+    strip = document.createElement('div'); strip.className = 'strip';
+    for (let i = 0; i < N; i++) {
+      const c = document.createElement('div'); c.className = 'cell';
+      c.appendChild(makePage(i)); strip.appendChild(c);
+    }
+    stage.prepend(strip);
+    strip.scrollLeft = page * strip.clientWidth;
+    let raf = 0;
+    strip.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const p = Math.round(strip.scrollLeft / strip.clientWidth);
+        if (p !== page && p >= 0 && p < N) { page = p; label(); hideHint(); }
+      });
+    }, { passive: true });
+  }
+
+  function setMode(force) {
+    const m = wantMode();
+    if (m === mode && !force) { fit(); if (mode === 'single' && strip) strip.scrollLeft = page * strip.clientWidth; return; }
+    mode = m; busy = false;
+    fit();
+    mode === 'spread' ? buildSpread() : buildSingle();
+    hint.textContent = mode === 'spread' ? 'листайте за край страницы или стрелками' : 'листайте свайпом';
+    label();
+  }
+
+  function flip(dir) {
+    const target = spread + dir;
+    if (busy || target < 0 || target >= spreads.length) return;
+    const [ca, cb] = spreads[spread], [ta, tb] = spreads[target];
+    spread = target;
+    page = ta ?? tb;
+    label(); hideHint();
+    if (reduce) { fill(slotL, ta); fill(slotR, tb); book.style.transform = offset(target); return; }
+    busy = true;
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf ' + (dir > 0 ? 'fwd' : 'back');
+    const f = document.createElement('div'); f.className = 'face f';
+    const b = document.createElement('div'); b.className = 'face b';
+    const frontI = dir > 0 ? cb : ca, backI = dir > 0 ? ta : tb;
+    if (frontI !== null) f.appendChild(makePage(frontI));
+    if (backI !== null) b.appendChild(makePage(backI));
+    leaf.append(f, b);
+    if (dir > 0) fill(slotR, tb); else fill(slotL, ta);
+    book.appendChild(leaf);
+    leaf.getBoundingClientRect(); // зафиксировать начальное положение
+    leaf.classList.add('go');
+    leaf.style.transform = dir > 0 ? 'rotateY(-180deg)' : 'rotateY(180deg)';
+    book.style.transform = offset(target);
+    let done = false;
+    const end = () => {
+      if (done) return; done = true;
+      if (dir > 0) fill(slotL, ta); else fill(slotR, tb);
+      leaf.remove(); busy = false;
+    };
+    leaf.addEventListener('transitionend', e => { if (e.target === leaf) end(); });
+    setTimeout(end, DUR + 150);
+  }
+
+  function goPage(p) {
+    p = Math.max(0, Math.min(N - 1, p));
+    if (mode === 'spread') {
+      const t = spreadOf(p);
+      if (t === spread) { page = p; label(); return; }
+      if (Math.abs(t - spread) === 1) { flip(t - spread); page = p; label(); return; }
+      spread = t; page = p;
+      const [a, b] = spreads[t]; fill(slotL, a); fill(slotR, b); book.style.transform = offset(t);
+      label();
+    } else {
+      page = p;
+      strip.scrollTo({ left: p * strip.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      label();
+    }
+  }
+
+  function go(dir) {
+    if (mode === 'spread') flip(dir);
+    else goPage(page + dir);
+  }
+
+  let hintT = setTimeout(hideHint, 5000);
+  function hideHint() { hint.classList.add('off'); clearTimeout(hintT); }
+
+  prevB.addEventListener('click', () => go(-1));
+  nextB.addEventListener('click', () => go(1));
+  scrub.addEventListener('input', () => goPage(+scrub.value - 1));
+  addEventListener('keydown', e => {
+    if ($('toc').classList.contains('open')) { if (e.key === 'Escape') closeToc(); return; }
+    if (e.target === scrub) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') goPage(0);
+    else if (e.key === 'End') goPage(N - 1);
+  });
+  addEventListener('hashchange', () => { const p = pageFromHash(); if (p !== page) goPage(p); });
+
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => setMode(false), 120); });
+
+  // Содержание
+  const grid = $('grid');
+  function openToc() {
+    if (!grid.childElementCount) {
+      for (let i = 0; i < N; i++) {
+        const b = document.createElement('button'); b.className = 'th'; b.dataset.i = i;
+        b.appendChild(makePage(i));
+        const s = document.createElement('small');
+        const n = document.createElement('b'); n.textContent = i + 1;
+        s.append(n, document.createTextNode(titles[i]));
+        b.appendChild(s);
+        b.addEventListener('click', () => { S.event('toc_jump', { from: page + 1, to: i + 1 }); closeToc(); goPage(i); });
+        grid.appendChild(b);
+      }
+    }
+    for (const t of grid.children) t.classList.toggle('cur', +t.dataset.i === page);
+    $('toc').classList.add('open'); $('tocClose').focus();
+    S.event('toc_open', { page: page + 1 });
+  }
+  function closeToc() { $('toc').classList.remove('open'); $('tocBtn').focus(); }
+  $('tocBtn').addEventListener('click', openToc);
+  $('tocClose').addEventListener('click', closeToc);
+
+  // Полный экран (в некоторых окнах недоступен — тогда кнопку прячем)
+  const fsB = $('fsBtn');
+  const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const embedded = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (!canFs && !embedded) fsB.hidden = true;
+  fsB.addEventListener('click', async () => {
+    if (!canFs) { window.open(location.href.replace(/[?#].*$/, '') + location.hash, '_blank', 'noopener'); return; }
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+    } catch (e) { fsB.hidden = true; }
+  });
+
+  // ── Статистика: что видно на экране и сколько ──
+  const S = window.svoiStats || { pageView() {}, event() {} };
+  const seen = new Set(); let maxPage = 0, shownKey = '', shownAt = 0, shownPages = [], commitT = 0;
+  const t0 = Date.now(); let finished = false, opened = false;
+  function flushTime() {
+    if (!shownPages.length) return;
+    const sec = Math.round((Date.now() - shownAt) / 1000);
+    if (sec >= 2) S.event('page_time', { page: shownPages[0] + 1, pages: shownPages.map(x => x + 1).join('-'), seconds: Math.min(sec, 1800), mode }, { gc: false });
+  }
+  function track(pages) {
+    const key = pages.join(',');
+    if (key === shownKey) return;
+    shownKey = key; clearTimeout(commitT);
+    commitT = setTimeout(() => {           // засчитываем, если страница простояла 0,7 с
+      flushTime();
+      shownPages = pages; shownAt = Date.now();
+      for (const p of pages) {
+        S.pageView(p + 1, titles[p]);
+        if (!seen.has(p)) { seen.add(p); maxPage = Math.max(maxPage, p + 1); }
+      }
+      if (!opened) { opened = true; S.event('issue_open', { mode, start_page: pages[0] + 1 }); }
+      if (!finished && seen.has(N - 1)) { finished = true; S.event('issue_finished', { pages_seen: seen.size, seconds: Math.round((Date.now() - t0) / 1000) }); }
+    }, 700);
+  }
+  // уход со страницы или сворачивание — итог сессии
+  let ended = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushTime(); shownAt = Date.now();
+      if (!ended && seen.size) { ended = true; S.event('session_end', { pages_seen: seen.size, max_page: maxPage, seconds: Math.round((Date.now() - t0) / 1000), finished }, { gc: false, beacon: true }); }
+    } else { ended = false; shownAt = Date.now(); }
+  });
+  // клики по ссылкам на полосах (партнёры, запись)
+  addEventListener('click', e => {
+    const a = e.composedPath().find(n => n.tagName === 'A' && n.href);
+    if (!a || a.closest?.('.toc')) return;
+    let host = ''; try { host = new URL(a.href).hostname; } catch (er) {}
+    const pgEl = e.composedPath().find(n => n.classList && n.classList.contains('page') && n.dataset.i);
+    S.event('outbound_click', { url: a.href, domain: host, page: (pgEl ? +pgEl.dataset.i : page) + 1 });
+  }, true);
+  window.__stats = { seen, get maxPage() { return maxPage; } };
+
+  page = pageFromHash();
+  setMode(true);
+
+  // ── Предзагрузка: все фото и шрифты выпуска заранее, от текущей страницы наружу ──
+  const pageImgs = tpls.map(t => [...new Set([...t.content.querySelectorAll('img[src]')].map(i => i.getAttribute('src')))]);
+  const pre = window.__preload = { total: 0, done: 0, keep: [] };
+  function preload() {
+    const order = [], seenU = new Set();
+    for (let d = 0; d < N; d++) for (const p of (d ? [page + d, page - d] : [page])) {
+      if (p < 0 || p >= N) continue;
+      for (const u of pageImgs[p]) if (!seenU.has(u)) { seenU.add(u); order.push(u); }
+    }
+    pre.total = order.length;
+    let i = 0, active = 0;
+    const pump = () => {
+      while (active < 4 && i < order.length) {
+        const im = new Image(); im.decoding = 'async'; active++;
+        const fin = () => { active--; pre.done++; pump(); };
+        im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(fin); };
+        im.onerror = fin;
+        im.src = order[i++]; pre.keep.push(im);
+      }
+    };
+    pump();
+  }
+  if (document.fonts && document.fonts.load) {
+    for (const f of ["Bad Script", "PT Serif", "Tenor Sans"]) { document.fonts.load(`16px "${f}"`).catch(() => {}); document.fonts.load(`italic 16px "${f}"`).catch(() => {}); }
+  }
+  if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.__flip = { get page() { return page; }, get spread() { return spread; }, get mode() { return mode; }, get busy() { return busy; }, N, spreads };
+}
+</script>
+</body>
+</html>
