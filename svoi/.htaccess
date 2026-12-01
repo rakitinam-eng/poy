@@ -1,0 +1,7 @@
+# Страницы СВОИ всегда проверяются на свежесть: после выкладки читатели сразу видят новую версию.
+# Картинки и прочее кешируются как обычно.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

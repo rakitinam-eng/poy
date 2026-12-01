@@ -102,6 +102,8 @@
     '.svc-alt{background:transparent;color:#F1E8DA;border-color:rgba(241,232,218,.35)!important}.svc-alt:hover{border-color:#E8B37C!important;color:#E8B37C}' +
     '.svc-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;background:transparent;color:rgba(241,232,218,.5);font-size:22px;line-height:1;cursor:pointer;border-radius:50%}' +
     '.svc-x:hover{color:#F1E8DA}' +
+    /* в листалке на телефоне внизу ползунок и стрелки — поднимаем иконку над ними */
+    '@media (max-width:600px){.svc-up .svc-btn{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px)}.svc-up .svc-box{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 122px)}}' +
     '@media (prefers-reduced-motion:reduce){.svc-box{animation:none}.svc-btn{transition:none}}';
 
   var COOKIE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -155,6 +157,7 @@
       if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) open(false);
     });
 
+    if (document.getElementById('scrub')) document.documentElement.classList.add('svc-up');
     render();
     document.body.appendChild(box);
     document.body.appendChild(btn);
