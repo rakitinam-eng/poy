@@ -22,9 +22,9 @@ def main():
     # листалка: шаблон оболочки = текущий vypusk/index.html, меняем только полосы
     vp = os.path.join(OUT, 'vypusk', 'index.html'); s = open(vp).read()
     tpl = ['<template data-title="%s">%s</template>' % (p['title'].replace('"', '&quot;'), fix(p['html'], 'img/')) for p in d['pages']]
-    a = s.find('<div id="pages" hidden>'); b = s.find('<div class="consent"')
-    end = a + s[a:b].rfind('</div>') + 6
-    s = s[:a] + '<div id="pages" hidden>\n' + '\n'.join(tpl) + '\n</div>' + s[end:]
+    a = s.find('<div id="pages" hidden>'); b = s.find('<!--/PAGES-->')
+    if a < 0 or b < 0: raise SystemExit('в vypusk/index.html нет маркеров полос')
+    s = s[:a] + '<div id="pages" hidden>\n' + '\n'.join(tpl) + '\n</div>\n' + s[b:]
     open(vp, 'w').write(s)
     # лендинг: обложка = первая полоса
     L = open(os.path.join(T, 'landing.template.html')).read()

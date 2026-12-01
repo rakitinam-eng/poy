@@ -13,6 +13,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F1520">
 <link rel="icon" href="img/logo-ink.png">
+<!-- Счётчики как на pointofyou.world (GTM с GA4, Метрика, Pixel) + иконка про cookies. Всё в cookies.js -->
+<script src="cookies.js"></script>
+<script>svoiCookies.loadSiteCounters();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
@@ -132,12 +135,12 @@
       <h1>здесь есть свои</h1>
       <p class="hero-lead">Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне. Знакомые лица, их детища и мысли — и где найти своих этой зимой.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#vypusk">Листать выпуск ↓</a>
-        <a class="btn btn-ghost" href="#sponsor">Стать спонсором</a>
+        <a class="btn btn-primary" href="#vypusk" data-ev="landing_read_click" data-place="hero">Листать выпуск ↓</a>
+        <a class="btn btn-ghost" href="#sponsor" data-ev="landing_sponsor_click" data-place="hero">Стать спонсором</a>
       </div>
       <p class="hand">16 полос, собранных почти на коленке и с большой любовью)</p>
     </div>
-    <a class="cover" href="#vypusk" aria-label="Обложка выпуска — листать">
+    <a class="cover" href="#vypusk" data-ev="landing_read_click" data-place="cover" aria-label="Обложка выпуска — листать">
       <div class="stack" aria-hidden="true"></div>
       <div class="sheet"><div class="pg">
 <!--COVER-->
@@ -161,7 +164,7 @@
       <div class="frame">
         <iframe id="reader" src="vypusk/" title="СВОИ зимой — листать выпуск" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
       </div>
-      <p class="frame-note">или <a href="vypusk/" target="_blank" rel="noopener">откройте выпуск отдельной страницей</a></p>
+      <p class="frame-note">или <a href="vypusk/" target="_blank" rel="noopener" data-ev="landing_reader_page">откройте выпуск отдельной страницей</a></p>
     </div>
   </section>
 
@@ -192,7 +195,7 @@
             <li><b>Офлайн-версия журнала у вас.</b> Можно раздавать печатные номера гостям и клиентам.</li>
             <li><b>Спецпредложение для своих.</b> Комплимент, скидка или что-то приятное.</li>
           </ul>
-          <a class="btn btn-primary" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener">Стать спонсором →</a>
+          <a class="btn btn-primary" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener" data-ev="landing_bot_click" data-place="sponsor">Стать спонсором →</a>
         </div>
         <div class="side">
           <div class="badge">
@@ -218,16 +221,35 @@
 <footer>
   <div class="wrap foot">
     <p><b>СВОИ · зима 2026/27.</b> Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне.<br>Главред AI-редакции — Маша Ракитина · Иллюстрация — Милана Ракитина · Фото на обложке — DOMA Portugal</p>
-    <a class="btn btn-ink" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener">t.me/svoi_pt_bot</a>
+    <a class="btn btn-ink" href="https://t.me/svoi_pt_bot" target="_blank" rel="noopener" data-ev="landing_bot_click" data-place="footer">t.me/svoi_pt_bot</a>
   </div>
 </footer>
 
 <script>
+  // Статистика: клики по кнопкам с data-ev и докрутка до разделов
+  (function () {
+    var C = window.svoiCookies; if (!C || !C.allowed()) return;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ev]'); if (!a) return;
+      C.track(a.getAttribute('data-ev'), a.getAttribute('data-place') ? { place: a.getAttribute('data-place') } : {});
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (x) {
+          if (!x.isIntersecting) return;
+          C.track('landing_section_view', { section: x.target.id }); io.unobserve(x.target);
+        });
+      }, { threshold: 0.35 });
+      ['vypusk', 'about', 'sponsor'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    }
+  })();
+
   // Листалка на весь экран; где браузер не умеет (iPhone) — открываем отдельной страницей
   (function () {
     var btn = document.getElementById('fsOpen'), fr = document.getElementById('reader');
     var req = fr.requestFullscreen || fr.webkitRequestFullscreen;
     btn.addEventListener('click', function () {
+      if (window.svoiCookies) svoiCookies.track('landing_fullscreen');
       if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
         try { var p = req.call(fr); if (p && p.catch) p.catch(function () { location.href = 'vypusk/'; }); }
         catch (e) { location.href = 'vypusk/'; }

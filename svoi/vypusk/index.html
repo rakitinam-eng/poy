@@ -111,15 +111,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   color:var(--mute);background:rgba(15,21,32,.75);padding:8px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .hint.off{opacity:0}
 
-.consent{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));
-  background:#FFFFFF;color:#1A1714;border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.consent[hidden]{display:none}
-.consent p{margin:0;flex:1 1 260px;font:14px/1.45 'PT Serif',Georgia,serif}
-.consent div{display:flex;gap:8px}
-.consent button{color:#FFFFFF;background:#E5302A;border-color:#E5302A}
-.consent button:hover{color:#fff;background:#C42520;border-color:#C42520}
-.consent button.ghost{background:transparent;color:#7A6F66;border-color:rgba(26,23,20,.25)}
-.consent button.ghost:hover{color:#1A1714;border-color:#1A1714}
 @media (max-width:600px){
   header{padding:8px 12px}
   .brand span,.lbl{display:none}
@@ -129,6 +120,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 }
 @media (prefers-reduced-motion:reduce){.book,.leaf,.face::after{transition:none!important}}
 </style>
+<script src="../cookies.js"></script>
 </head>
 <body>
 <div class="app">
@@ -687,15 +679,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 </div>
 </div></template>
 </div>
-
-<div class="consent" id="consent" role="dialog" aria-label="Статистика" hidden>
-  <p>Можно мы будем считать, какие страницы читают? Это cookies Google или Яндекса — помогает делать журнал лучше.</p>
-  <div><button id="cYes">Можно</button><button id="cNo" class="ghost">Не надо</button></div>
-</div>
+<!--/PAGES-->
 
 <script>
-/* Счётчики. ID вписываются в build.py (ANALYTICS); пустые — ничего не грузится. */
-window.SVOI_ANALYTICS = /*ANALYTICS*/{"goatcounter": "", "ga4": "", "metrika": ""}/*END*/;
+/* Счётчики (те же, что на pointofyou.world). Пустой ID — ничего не грузится.
+   Согласие и иконка про cookies — в ../cookies.js, выбор общий с лендингом. */
+window.SVOI_ANALYTICS = /*ANALYTICS*/{"goatcounter": "", "ga4": "G-W2J2HVE72S", "metrika": "95388123"}/*END*/;
 </script>
 <script>
 {
@@ -762,21 +751,11 @@ window.SVOI_ANALYTICS = /*ANALYTICS*/{"goatcounter": "", "ga4": "", "metrika": "
     }
   };
 
-  // Плашка согласия — только если подключены счётчики с cookies
-  if (withCookies) {
-    if (consent === 'yes') startCookieCounters();
-    else if (consent !== 'no') {
-      const box = document.getElementById('consent');
-      box.hidden = false;
-      const answer = yes => {
-        try { localStorage.setItem('svoi-consent', yes ? 'yes' : 'no'); } catch (e) {}
-        box.hidden = true;
-        if (yes) { startCookieCounters(); if (lastView) stats.pageView(...lastView); }
-      };
-      document.getElementById('cYes').addEventListener('click', () => answer(true));
-      document.getElementById('cNo').addEventListener('click', () => answer(false));
-    }
-  }
+  // Как на основном сайте: считаем сразу, если читатель не отключил статистику (иконка-печенька)
+  const C = window.svoiCookies;
+  if (withCookies && (!C || C.allowed())) startCookieCounters();
+  // Pixel — только когда листалка открыта отдельной страницей (на лендинге он уже есть)
+  if (C && !C.inFrame) C.loadPixel();
 }
 </script>
 
