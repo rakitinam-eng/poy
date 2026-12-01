@@ -88,7 +88,7 @@
       'width:min(360px,calc(100vw - 32px));background:#0F1520;color:#F1E8DA;border-radius:18px;padding:22px 22px 20px;' +
       'box-shadow:0 0 0 1px rgba(241,232,218,.1),0 24px 60px rgba(0,0,0,.5);font:15px/1.55 "PT Serif",Georgia,serif;' +
       'transform-origin:24px 100%;animation:svc-in .22s ease}' +
-    '.svc-box[hidden]{display:none}' +
+    '.svc-btn[hidden],.svc-box[hidden]{display:none}' +
     '@keyframes svc-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}' +
     '.svc-k{font:12px/1 "Tenor Sans",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#E8B37C;margin:0 0 10px}' +
     '.svc-h{font:400 26px/1.05 "Tenor Sans",sans-serif;text-transform:lowercase;margin:0 0 12px;color:#F1E8DA}' +
@@ -134,7 +134,7 @@
         '<p>Подробнее — в <a href="' + POLICY + '" target="_blank" rel="noopener">политике конфиденциальности</a>.</p>' +
         '<div class="svc-st">статистика: <b>' + (on ? 'включена' : 'выключена') + '</b></div>' +
         '<div class="svc-row">' + (on
-          ? '<button type="button" class="svc-ok" data-a="close">Хорошо</button><button type="button" class="svc-alt" data-a="off">Отключить</button>'
+          ? '<button type="button" class="svc-ok" data-a="dismiss">Хорошо</button><button type="button" class="svc-alt" data-a="off">Отключить</button>'
           : '<button type="button" class="svc-ok" data-a="on">Включить</button><button type="button" class="svc-alt" data-a="close">Оставить выключенной</button>') +
         '</div>';
     }
@@ -151,6 +151,7 @@
       if (a === 'off') { set('no'); wipeCookies(); location.reload(); return; }
       if (a === 'on') { set(null); location.reload(); return; }
       open(false);
+      if (a === 'dismiss') btn.hidden = true;
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { open(false); btn.focus(); } });
     document.addEventListener('click', function (e) {
