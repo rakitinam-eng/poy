@@ -19,7 +19,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="vypusk/img/984b16141242f75f27dcdeea8049cb18.jpg">
 <style>
   :root{
     --ink:#1A1714; --spark:#E5302A; --grey:#7A6F66; --paper:#FFFFFF;
@@ -44,26 +43,18 @@
   .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
   .btn-ink{background:var(--ink);color:#fff}
 
-  /* ── ШАПКА: ночь + обложка ── */
-  .hero{background:radial-gradient(110% 90% at 72% 40%,#1B2436 0%,var(--night) 58%,#0A0E16 100%);color:var(--cream);overflow:hidden}
-  .topbar{display:flex;justify-content:space-between;align-items:center;padding-top:26px;color:var(--amber)}
-  .topbar b{font-weight:400;color:var(--cream);letter-spacing:.34em}
-  .hero-grid{display:grid;grid-template-columns:1fr auto;gap:64px;align-items:center;padding-top:48px;padding-bottom:88px}
-  .hero-text{max-width:500px}
-  .hero-text .kicker{color:var(--amber)}
-  .hero h1{font-size:clamp(44px,6.2vw,76px);margin:18px 0 22px;color:var(--cream)}
-  .hero-lead{font-size:clamp(18px,2vw,21px);line-height:1.55;margin:0 0 34px;color:rgba(241,232,218,.88)}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
-  .hand{font-family:"Bad Script",cursive;color:var(--amber);font-size:24px;line-height:1.2;margin:30px 0 0;transform:rotate(-3deg);transform-origin:left}
-
-  /* обложка — живая полоса из выпуска, уменьшенная */
-  .cover{--w:420px;position:relative;width:var(--w);height:calc(var(--w)*1123/794);transform:rotate(2.5deg);transition:transform .4s ease;text-decoration:none;display:block}
-  .cover:hover{transform:rotate(0deg) translateY(-6px)}
-  .cover .sheet{position:absolute;inset:0;overflow:hidden;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.35)}
-  .cover .sheet::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.07) 2%,rgba(0,0,0,0) 6%);pointer-events:none}
-  .cover .pg{width:794px;height:1123px;transform:scale(calc(var(--w) / 794px));transform-origin:0 0}
-  .cover .stack{position:absolute;inset:0;transform:translate(10px,8px) rotate(-2deg);background:#E9E1D3;border-radius:2px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
-  .cover .tag{position:absolute;right:-18px;bottom:44px;background:var(--spark);color:#fff;font-family:"Tenor Sans",sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:10px 16px;border-radius:999px;transform:rotate(-6deg);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  /* ── ШАПКА: как задняя обложка — ночь, искры, надпись от руки ── */
+  .hero{position:relative;background:var(--night);color:var(--cream);overflow:hidden;min-height:min(100vh,860px);display:flex;flex-direction:column}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .stars .st{position:absolute}
+  .topbar,.botbar{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;color:#C9BBA6;letter-spacing:.32em}
+  .topbar{padding-top:30px}
+  .botbar{padding-bottom:32px;font-size:13px}
+  .hero-c{position:relative;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:28px;padding-bottom:40px}
+  .hero-logo{width:min(380px,72vw);height:auto}
+  .hero-lead{font-size:clamp(17px,1.9vw,19px);line-height:1.55;margin:26px auto 30px;max-width:440px;color:rgba(241,232,218,.82)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   /* ── ЛИСТАЛКА ── */
   .reader{background:var(--night);color:var(--cream);padding:0 0 90px;border-top:1px solid rgba(241,232,218,.08)}
@@ -108,17 +99,15 @@
   .foot p{margin:0;max-width:700px}
 
   @media (max-width:980px){
-    .hero-grid{grid-template-columns:1fr;gap:44px;padding-top:28px;padding-bottom:64px}
-    .cover{--w:min(78vw,380px);margin:0 auto}
-    .cover .tag{right:-8px}
     .about-grid,.sponsor-card{grid-template-columns:1fr;gap:32px}
     .sponsor-card{padding:32px 24px}
     .about{padding:72px 0 24px}
     .more-ways{grid-template-columns:1fr}
   }
   @media (max-width:560px){
+    .stars .st:nth-child(5),.stars .st:nth-child(6){display:none}
+    .botbar{padding-bottom:84px}
     body{font-size:17px}
-    .topbar span:last-child{display:none}
     .btn{width:100%}
     .frame{height:78vh;min-height:460px;border-radius:12px}
     .reader-head{padding-top:56px}
@@ -128,26 +117,18 @@
 <body>
 
 <header class="hero">
-  <div class="wrap topbar kicker"><b>СВОИ</b><span>мини-журнал · в Португалии</span></div>
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <div class="kicker">№ 1 · зима 2026/27</div>
-      <h1>здесь есть свои</h1>
-      <p class="hero-lead">Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне. Знакомые лица, их детища и мысли — и где найти своих этой зимой.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="#vypusk" data-ev="landing_read_click" data-place="hero">Листать выпуск ↓</a>
-        <a class="btn btn-ghost" href="#sponsor" data-ev="landing_sponsor_click" data-place="hero">Стать спонсором</a>
-      </div>
-      <p class="hand">16 полос, собранных почти на коленке и с большой любовью)</p>
+  <div aria-hidden="true" class="stars"><svg class="st" style="left:9%;top:16%;width:28px;height:28px;transform:rotate(-8deg)" viewBox="0 0 24 24" fill="none" stroke="#F1E8DA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:84%;top:11%;width:22px;height:22px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="#C9BBA6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:48%;top:9%;width:13px;height:13px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="#C9BBA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:88%;top:46%;width:17px;height:17px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="#E8B37C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:12%;top:58%;width:19px;height:19px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="#C9BBA6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:80%;top:78%;width:24px;height:24px;transform:rotate(10deg)" viewBox="0 0 24 24" fill="none" stroke="#F1E8DA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg><svg class="st" style="left:20%;top:86%;width:15px;height:15px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="#E8B37C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.4C12.7 8.2 15.9 11.3 21.6 12C15.9 12.8 12.7 15.9 12 21.6C11.2 15.9 8.1 12.7 2.4 12C8.1 11.3 11.3 8.1 12 2.4Z"/></svg></div>
+  <div class="wrap topbar kicker"><span>№ 1</span><span>зима 2026/27</span></div>
+  <div class="wrap hero-c">
+    <h1 class="vh">СВОИ — здесь есть свои</h1>
+    <img class="hero-logo" src="img/logo-cream.png" alt="Здесь есть свои.">
+    <p class="hero-lead">Мини-журнал для предпринимателей, айтишников и всех, кто на одной волне.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#vypusk" data-ev="landing_read_click" data-place="hero">Листать выпуск ↓</a>
+      <a class="btn btn-ghost" href="#sponsor" data-ev="landing_sponsor_click" data-place="hero">Стать спонсором</a>
     </div>
-    <a class="cover" href="#vypusk" data-ev="landing_read_click" data-place="cover" aria-label="Обложка выпуска — листать">
-      <div class="stack" aria-hidden="true"></div>
-      <div class="sheet"><div class="pg">
-<!--COVER-->
-      </div></div>
-      <span class="tag">листать</span>
-    </a>
   </div>
+  <div class="wrap botbar kicker"><span>в Португалии</span><span>зимой</span></div>
 </header>
 
 <main>
