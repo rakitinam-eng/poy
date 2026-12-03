@@ -1,0 +1,8 @@
+# Наружу открыт только вебхук. Тексты, афиша и код — нет.
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>
+<Files "hook.php">
+  Require all granted
+</Files>
+Options -Indexes

@@ -1,6 +1,8 @@
 # Выкладка лендинга СВОИ на IONOS: pointofyou.world/svoi
 # Копирует только папку svoi/ в /pointofyou/svoi на хостинге. Ничего не удаляет.
 # Нужны секреты репозитория: SFTP_HOST, SFTP_USER, SFTP_PASSWORD.
+# Бот @svoi_pt_bot (svoi/bot/): секреты BOT_TOKEN (токен из BotFather) и BOT_ADMINS
+# (ники в Telegram через запятую, кому приходят сообщения читателей). Без BOT_TOKEN бот просто не настраивается.
 name: Deploy SVOI landing
 
 on:
@@ -19,6 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Bot config (svoi/bot/data/config.php)
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BOT_ADMINS: ${{ secrets.BOT_ADMINS }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then echo "BOT_TOKEN не задан — бот пропускаю"; exit 0; fi
+          [[ "$BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]] || { echo "BOT_TOKEN не похож на токен BotFather"; exit 1; }
+          [[ "$BOT_ADMINS" =~ ^[A-Za-z0-9_@,\ ]*$ ]] || { echo "BOT_ADMINS: только ники через запятую"; exit 1; }
+          mkdir -p svoi/bot/data
+          printf "<?php\nreturn ['token' => '%s', 'admins' => '%s'];\n" "$BOT_TOKEN" "$BOT_ADMINS" > svoi/bot/data/config.php
+
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -36,3 +49,27 @@ jobs:
             mkdir -p -f /pointofyou/svoi;
             mirror --reverse --verbose --only-newer --no-perms svoi/ /pointofyou/svoi/;
           "
+
+      - name: Bot webhook and commands
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then exit 0; fi
+          API="https://api.telegram.org/bot$BOT_TOKEN"
+          SECRET=$(printf '%s' "$BOT_TOKEN" | sha256sum | cut -c1-32)
+          curl -sS -X POST "$API/setWebhook" -H 'Content-Type: application/json' -d "{
+            \"url\": \"https://pointofyou.world/svoi/bot/hook.php\",
+            \"secret_token\": \"$SECRET\",
+            \"allowed_updates\": [\"message\", \"callback_query\", \"pre_checkout_query\", \"my_chat_member\"]
+          }" | tee /tmp/wh.json; echo
+          grep -q '"ok":true' /tmp/wh.json || exit 1
+          curl -sS -X POST "$API/setMyCommands" -H 'Content-Type: application/json' -d '{"commands": [
+            {"command": "start", "description": "Меню"},
+            {"command": "afisha", "description": "Полная афиша зимы"},
+            {"command": "vypusk", "description": "Электронная версия журнала"},
+            {"command": "write", "description": "Написать Маше"},
+            {"command": "donate", "description": "Поддержать журнал"},
+            {"command": "paysupport", "description": "Вопрос по донату"}
+          ]}'; echo
+          sleep 3
+          curl -sS "$API/getWebhookInfo" | sed -E 's/"url":"[^"]*"/"url":"…"/'; echo
