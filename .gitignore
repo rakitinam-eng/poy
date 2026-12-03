@@ -1,1 +1,3 @@
 tools/canvas/
+svoi/bot/data/*
+!svoi/bot/data/.htaccess
