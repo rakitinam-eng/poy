@@ -143,47 +143,112 @@ class SvoiBot {
       $rid = (string)$m['reply_to_message']['message_id'];
       if (isset($this->db['map']["$chat:$rid"])) { $this->relayToReader($m, (int)$this->db['map']["$chat:$rid"]); return; }
     }
+    // Э1 → Э2: ответ на «Кто там?» (кнопка «Свои!» или любой текст). Маше не пересылается.
+    if (($this->db['users'][(string)$chat]['state'] ?? null) === 'knock') {
+      $this->db['users'][(string)$chat]['knocked'] = true;
+      $this->setState($chat, null);
+      $this->stat('knock');
+      $this->removeKeyboard($chat);
+      $this->welcome($chat);
+      return;
+    }
+
     $this->fromReader($m);
   }
 
   private function command($chat, string $cmd, string $arg): void {
-    if ($cmd === 'start' || $cmd === 'menu') {
+    $id = (string)$chat;
+    if ($cmd === 'start') {
       $this->setState($chat, null);
-      if ($arg !== '' && isset($this->t['buttons'][$arg])) { $this->stat("start_$arg"); $this->action($chat, $arg); return; }
+      if ($arg !== '') { $this->db['users'][$id]['knocked'] = true; $this->stat("start_$arg"); $this->deep($chat, $arg); return; }
+      if (empty($this->db['users'][$id]['knocked'])) { $this->stat('start_new'); $this->knock($chat); return; }
       $this->stat('start');
-      $this->send($chat, $this->t['start'], $this->menu());
+      $this->welcome($chat);
       return;
     }
-    $direct = ['afisha' => 'afisha', 'vypusk' => 'vypusk', 'donate' => 'donate', 'write' => 'write'];
-    if (isset($direct[$cmd])) { $this->action($chat, $direct[$cmd]); return; }
-    if ($cmd === 'paysupport') { $this->setState($chat, 'write'); $this->send($chat, $this->t['paysupport']); return; }
-    $this->send($chat, $this->t['unknown_command'], $this->menu());
+    if ($cmd === 'menu')   { $this->setState($chat, null); $this->welcome($chat); return; }
+    if ($cmd === 'afisha') { $this->afisha($chat); return; }
+    if ($cmd === 'vypusk') { $this->vypuskMessage($chat); return; }
+    if ($cmd === 'donate') { $this->flow($chat, 'partner'); return; }
+    if ($cmd === 'write')  { $this->flow($chat, 'write'); return; }
+    $this->welcome($chat);
   }
 
-  private function menu(): array {
-    $rows = [];
-    foreach ($this->t['menu_rows'] as $row) {
-      $rows[] = array_map(function ($k) { return ['text' => $this->t['buttons'][$k], 'callback_data' => "m:$k"]; }, $row);
-    }
-    return $rows;
+  // Диплинки t.me/svoi_pt_bot?start=<код> — сразу на нужный экран, без стука.
+  private function deep($chat, string $arg): void {
+    if ($arg === 'afisha') { $this->afisha($chat); return; }
+    if ($arg === 'vypusk') { $this->vypuskMessage($chat); return; }
+    if ($arg === 'donate') { $this->flow($chat, 'partner'); return; }
+    if (isset($this->t['flows'][$arg])) { $this->flow($chat, $arg); return; }
+    $this->welcome($chat, in_array($arg, ['read', 'join'], true) ? $arg : 'home');
   }
 
-  private function backButton(): array { return [[['text' => '↩︎ В меню', 'callback_data' => 'm:menu']]]; }
+  private function b(string $k, string $data): array { return ['text' => $this->t['btn'][$k], 'callback_data' => $data]; }
+
+  // Кнопки под обложкой: home = Э2, read = Э3, join = Э4.
+  private function kb(string $level): array {
+    if ($level === 'read') return [
+      [['text' => $this->t['btn']['vypusk'], 'url' => $this->t['vypusk_url']]],
+      [$this->b('afisha', 'afisha')],
+      [$this->b('print', 'f:print')],
+      [$this->b('back', 'nav:home')],
+    ];
+    if ($level === 'join') return [
+      [$this->b('dream', 'f:dream')],
+      [$this->b('partner', 'f:partner')],
+      [$this->b('write', 'f:write')],
+      [$this->b('back', 'nav:home')],
+    ];
+    return [[$this->b('read', 'nav:read'), $this->b('join', 'nav:join')]];
+  }
+
+  private function knock($chat): void {
+    $this->setState($chat, 'knock');
+    $this->api('sendMessage', ['chat_id' => $chat, 'text' => $this->t['knock'], 'reply_markup' => [
+      'keyboard' => [[['text' => $this->t['knock_answer']]]], 'resize_keyboard' => true, 'one_time_keyboard' => true,
+    ]]);
+  }
+
+  // Убрать кнопку «Свои!» снизу: служебное сообщение со снятием клавиатуры, которое сразу удаляется.
+  private function removeKeyboard($chat): void {
+    $r = $this->api('sendMessage', ['chat_id' => $chat, 'text' => '🚪', 'reply_markup' => ['remove_keyboard' => true]]);
+    if ($r) $this->api('deleteMessage', ['chat_id' => $chat, 'message_id' => $r['message_id']]);
+  }
+
+  // Э2: обложка + подпись + кнопки.
+  private function welcome($chat, string $level = 'home'): void {
+    $kb = ['inline_keyboard' => $this->kb($level)];
+    $r = $this->api('sendPhoto', ['chat_id' => $chat, 'photo' => $this->t['cover_url'],
+      'caption' => $this->t['welcome'], 'parse_mode' => 'HTML', 'reply_markup' => $kb]);
+    if (!$r) $this->send($chat, $this->t['welcome'], $kb['inline_keyboard']);
+  }
+
+  private function vypuskMessage($chat): void {
+    $this->send($chat, $this->t['vypusk'], [
+      [['text' => $this->t['btn']['vypusk'], 'url' => $this->t['vypusk_url']]],
+      [$this->b('back', 'go:read')],
+    ]);
+  }
 
   private function onCallback(array $q): void {
     $this->api('answerCallbackQuery', ['callback_query_id' => $q['id']]);
     $chat = $q['message']['chat']['id'] ?? $q['from']['id'];
+    $mid = $q['message']['message_id'] ?? 0;
     $this->touchUser($q['from']);
     $data = $q['data'] ?? '';
-    if (strpos($data, 'm:') === 0) {
-      $k = substr($data, 2);
-      if ($k === 'menu') { $this->setState($chat, null); $this->send($chat, $this->t['menu_again'], $this->menu()); return; }
-      $this->stat("btn_$k");
-      $this->action($chat, $k);
+    $this->stat('btn_' . preg_replace('/[^a-z_:]/', '', $data));
+    if (strpos($data, 'nav:') === 0) {     // смена кнопок под обложкой (Э2 ↔ Э3 ↔ Э4)
+      $this->setState($chat, null);
+      $ok = $this->api('editMessageReplyMarkup', ['chat_id' => $chat, 'message_id' => $mid,
+        'reply_markup' => ['inline_keyboard' => $this->kb(substr($data, 4))]]);
+      if (!$ok) $this->welcome($chat, substr($data, 4));
       return;
     }
-    if (strpos($data, 'star:') === 0) { $this->invoice($chat, (int)substr($data, 5)); return; }
-    if (strpos($data, 'bc:') === 0 && $this->isAdmin($chat)) { $this->broadcastAnswer($chat, substr($data, 3), $q['message']['message_id']); return; }
+    if (strpos($data, 'go:') === 0) { $this->setState($chat, null); $this->welcome($chat, substr($data, 3)); return; }
+    if (strpos($data, 'f:') === 0 && isset($this->t['flows'][substr($data, 2)])) { $this->flow($chat, substr($data, 2)); return; }
+    if ($data === 'afisha') { $this->afisha($chat); return; }
+    if (strpos($data, 'bc:') === 0 && $this->isAdmin($chat)) { $this->broadcastAnswer($chat, substr($data, 3), $mid); return; }
+    $this->welcome($chat);                  // кнопки из старых версий бота
   }
 
   private function setState($chat, ?string $s): void {
@@ -192,19 +257,9 @@ class SvoiBot {
     $this->db['users'][(string)$chat]['said_thanks'] = false;
   }
 
-  private function action($chat, string $k): void {
-    if ($k === 'afisha') { $this->afisha($chat); return; }
-    if ($k === 'vypusk') {
-      $this->send($chat, $this->t['vypusk'], [[['text' => $this->t['vypusk_button'], 'url' => $this->t['vypusk_url']]], $this->backButton()[0]]);
-      return;
-    }
-    if ($k === 'donate') { $this->donate($chat); return; }
-    if (isset($this->t['flows'][$k])) {
-      $this->setState($chat, $k);
-      $this->send($chat, $this->t['flows'][$k]['prompt'], $this->backButton());
-      return;
-    }
-    $this->send($chat, $this->t['menu_again'], $this->menu());
+  private function flow($chat, string $k): void {
+    $this->setState($chat, $k);
+    $this->send($chat, $this->t['flows'][$k]['prompt'], [[$this->b('back', 'go:' . $this->t['flows'][$k]['back'])]]);
   }
 
   // ───────────────────────── Афиша ─────────────────────────
@@ -236,39 +291,18 @@ class SvoiBot {
   private function afisha($chat): void {
     $msgs = $this->afishaMessages();
     foreach ($msgs as $i => $text) {
-      $this->send($chat, $text, $i === count($msgs) - 1 ? [[['text' => $this->t['buttons']['write'], 'callback_data' => 'm:write']], $this->backButton()[0]] : null);
+      $this->send($chat, $text, $i === count($msgs) - 1 ? [[$this->b('event', 'f:event')], [$this->b('back', 'go:read')]] : null);
     }
   }
 
   // ───────────────────────── Донат ─────────────────────────
-  private function donate($chat): void {
-    $kb = [];
-    $text = $this->t['donate'];
-    if (!empty($this->t['donate_stars'])) {
-      $text .= "\n\n" . $this->t['donate_stars_hint'];
-      $kb[] = array_map(function ($n) { return ['text' => "$n ⭐", 'callback_data' => "star:$n"]; }, $this->t['donate_stars']);
-    }
-    if (!empty($this->t['donate_url'])) $kb[] = [['text' => $this->t['donate_url_label'], 'url' => $this->t['donate_url']]];
-    $kb[] = $this->backButton()[0];
-    $this->send($chat, $text, $kb);
-  }
-
-  private function invoice($chat, int $stars): void {
-    if (!in_array($stars, $this->t['donate_stars'], true)) return;
-    $this->api('sendInvoice', [
-      'chat_id' => $chat, 'title' => $this->t['donate_invoice_title'], 'description' => $this->t['donate_invoice_desc'],
-      'payload' => "donate_$stars", 'currency' => 'XTR', 'provider_token' => '',
-      'prices' => [['label' => 'Донат', 'amount' => $stars]],
-    ]);
-  }
-
   private function onPayment(array $m): void {
     $p = $m['successful_payment'];
     $chat = $m['chat']['id'];
     $amount = $p['total_amount'] . ($p['currency'] === 'XTR' ? ' ⭐' : ' ' . $p['currency']);
     svoi_log('payments', "$chat $amount charge=" . ($p['telegram_payment_charge_id'] ?? ''));
     $this->stat('donations');
-    $this->send($chat, $this->t['donate_thanks'], $this->backButton());
+    $this->send($chat, $this->t['donate_thanks']);
     $this->notifyAdmins("💛 <b>Донат $amount</b>\nот " . $this->who($m['from']));
   }
 
@@ -315,7 +349,8 @@ class SvoiBot {
     $this->db['users'][$id]['state_at'] = time();
     if ($continued) { $this->react($chat, $m['message_id']); return; }
     $this->db['users'][$id]['said_thanks'] = true;
-    $this->send($chat, $this->t['thanks'], $this->backButton());
+    $back = $this->t['flows'][$flow]['back'] ?? 'join';
+    $this->send($chat, $this->t['thanks'], [[$this->b('back', "go:$back")]]);
   }
 
   // ───────────────────────── Маша → читатель ─────────────────────────
@@ -340,7 +375,7 @@ class SvoiBot {
         . "• Сообщения читателей приходят сюда с пометкой. Ответьте на любое из них <b>реплаем</b> — ответ уйдёт читателю от имени «Маша из СВОИ».\n"
         . "• /stats — сколько читателей и что они нажимают.\n"
         . "• /broadcast — ответьте этой командой реплаем на своё сообщение (текст, фото…), и я предложу разослать его всем читателям.\n"
-        . "• /start — меню, как его видят читатели.");
+        . "• /menu — меню, как его видят читатели.");
       return true;
     }
     if ($cmd === 'stats') {
