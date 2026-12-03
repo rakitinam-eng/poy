@@ -64,12 +64,11 @@ jobs:
           }" | tee /tmp/wh.json; echo
           grep -q '"ok":true' /tmp/wh.json || exit 1
           curl -sS -X POST "$API/setMyCommands" -H 'Content-Type: application/json' -d '{"commands": [
-            {"command": "start", "description": "Меню"},
+            {"command": "menu", "description": "Меню"},
             {"command": "afisha", "description": "Полная афиша зимы"},
             {"command": "vypusk", "description": "Электронная версия журнала"},
             {"command": "write", "description": "Написать Маше"},
-            {"command": "donate", "description": "Поддержать журнал"},
-            {"command": "paysupport", "description": "Вопрос по донату"}
+            {"command": "donate", "description": "Поддержать журнал"}
           ]}'; echo
           sleep 3
           curl -sS "$API/getWebhookInfo" | sed -E 's/"url":"[^"]*"/"url":"…"/'; echo
